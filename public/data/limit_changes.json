@@ -1,8 +1,8 @@
 {
   "last_updated": "2026-11-30T16:32:55",
   "today_date": "2026-11-30",
-  "today_count": 2,
-  "recent_7d_count": 4,
+  "today_count": 0,
+  "recent_7d_count": 2,
   "total_monitored": 60,
   "history": [
     {
@@ -141,146 +141,6 @@
           "daily_limit": 5,
           "direct_daily_limit": 100,
           "max_quota": 100,
-          "score": 0
-        }
-      ]
-    },
-    {
-      "date": "2026-11-30",
-      "effective_date": "2026-11-30",
-      "announcement_pub_date": "2026-11-30",
-      "timestamp": "2026-11-30T16:32:55",
-      "code": "023422",
-      "name": "建信纳斯达克100指数(QDII)D人民币",
-      "index_type": "纳斯达克100",
-      "share_class": "D",
-      "change_type": "RELAXED",
-      "change_type_label": "额度放宽 / 恢复申购",
-      "agency": {
-        "before_status": "暂停申购",
-        "after_status": "限10元/日",
-        "before_limit": 0,
-        "after_limit": 10,
-        "direction": "RELAXED"
-      },
-      "direct": {
-        "before_status": "限10元/日",
-        "after_status": "限10元/日",
-        "before_limit": 10,
-        "after_limit": 10,
-        "direction": "UNCHANGED"
-      },
-      "summary": "代销: 暂停申购 ➔ 限10元/日；直销: 维持限10元/日",
-      "announcement_id": "AN202608191828132673",
-      "announcement_url": "https://fundf10.eastmoney.com/jjgg_023422.html",
-      "substitutes": [
-        {
-          "code": "021000",
-          "name": "南方纳斯达克100指数发起(QDII)I",
-          "share_class": "I",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0066,
-          "limit_status": "未开通代销",
-          "direct_limit_status": "限200元/日",
-          "daily_limit": 0,
-          "direct_daily_limit": 200,
-          "max_quota": 200,
-          "score": 0
-        },
-        {
-          "code": "019441",
-          "name": "万家纳斯达克100指数发起式(QDII)A",
-          "share_class": "A",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0065,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限100元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 100,
-          "max_quota": 100,
-          "score": 0
-        },
-        {
-          "code": "019442",
-          "name": "万家纳斯达克100指数发起式(QDII)C",
-          "share_class": "C",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0085,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限100元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 100,
-          "max_quota": 100,
-          "score": 0
-        }
-      ]
-    },
-    {
-      "date": "2026-11-30",
-      "effective_date": "2026-11-30",
-      "announcement_pub_date": "2026-11-30",
-      "timestamp": "2026-11-30T16:32:55",
-      "code": "022523",
-      "name": "天弘标普500发起(QDII-FOF)D",
-      "index_type": "标普500",
-      "share_class": "D",
-      "change_type": "RELAXED",
-      "change_type_label": "额度放宽 / 恢复申购",
-      "agency": {
-        "before_status": "暂停申购",
-        "after_status": "开放申购",
-        "before_limit": 0,
-        "after_limit": null,
-        "direction": "RELAXED"
-      },
-      "direct": {
-        "before_status": "未开通直销",
-        "after_status": "开放申购",
-        "before_limit": 0,
-        "after_limit": null,
-        "direction": "RELAXED"
-      },
-      "summary": "代销: 暂停申购 ➔ 开放申购；直销: 未开通直销 ➔ 开放申购",
-      "announcement_id": "AN202609011828844257",
-      "announcement_url": "https://fundf10.eastmoney.com/jjgg_022523.html",
-      "substitutes": [
-        {
-          "code": "096001",
-          "name": "大成标普500等权重指数(QDII)A人民币",
-          "share_class": "A",
-          "index_type": "标普500",
-          "total_fee": 0.012,
-          "limit_status": "限50元/日",
-          "direct_limit_status": "限500元/日",
-          "daily_limit": 50,
-          "direct_daily_limit": 500,
-          "max_quota": 500,
-          "score": 0
-        },
-        {
-          "code": "008401",
-          "name": "大成标普500等权重指数(QDII)C人民币",
-          "share_class": "C",
-          "index_type": "标普500",
-          "total_fee": 0.015,
-          "limit_status": "限50元/日",
-          "direct_limit_status": "限500元/日",
-          "daily_limit": 50,
-          "direct_daily_limit": 500,
-          "max_quota": 500,
-          "score": 0
-        },
-        {
-          "code": "017641",
-          "name": "摩根标普500指数(QDII)人民币A",
-          "share_class": "A",
-          "index_type": "标普500",
-          "total_fee": 0.0065,
-          "limit_status": "限10元/日",
-          "direct_limit_status": "限10元/日",
-          "daily_limit": 10,
-          "direct_daily_limit": 10,
-          "max_quota": 10,
           "score": 0
         }
       ]

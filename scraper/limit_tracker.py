@@ -213,23 +213,8 @@ def diff_fund_limits(old_funds_map, new_funds_list, today_str=None):
             if m_aid:
                 inferred_pub_date = f"{m_aid.group(1)}-{m_aid.group(2)}-{m_aid.group(3)}"
         pub_date = new_f.get('announcement_pub_date') or inferred_pub_date or today_str
-        # 若公告ID日期明显早于当前变动(超过14天)，说明此次变动并非由该旧公告触发，改链至最新公告列表页
-        is_stale_ann = False
-        if inferred_pub_date:
-            try:
-                d_ann = datetime.strptime(inferred_pub_date, '%Y-%m-%d')
-                d_now = datetime.strptime(today_str, '%Y-%m-%d')
-                if (d_now - d_ann).days > 14:
-                    is_stale_ann = True
-            except Exception:
-                pass
-        if is_stale_ann:
-            ann_url = f"https://fundf10.eastmoney.com/jjgg_{code}.html"
-            effective_date = today_str
-            pub_date = today_str
-        else:
-            ann_url = new_f.get('announcement_url') or (f"https://data.eastmoney.com/notices/detail/{code}/{ann_id}.html" if ann_id else f"https://fundf10.eastmoney.com/jjgg_{code}.html")
-            effective_date = new_f.get('effective_date') or old_f.get('effective_date') or pub_date or today_str
+        ann_url = new_f.get('announcement_url') or (f"https://data.eastmoney.com/notices/detail/{code}/{ann_id}.html" if ann_id else f"https://fundf10.eastmoney.com/jjgg_{code}.html")
+        effective_date = new_f.get('effective_date') or old_f.get('effective_date') or pub_date or today_str
 
         changes.append({
             'date': pub_date,
