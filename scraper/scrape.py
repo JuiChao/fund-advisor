@@ -783,17 +783,35 @@ def scrape_single_fund_record(code, index_type, fallback_item, cached_item=None,
         ann_keys = [
             'direct_daily_limit', 'direct_limit_status', 'is_direct_explicit',
             'agency_daily_limit', 'agency_limit_status', 'is_agency_explicit',
-            'quota_sharing', 'quota_shared_desc', 'limit_announcement_id'
+            'quota_sharing', 'quota_shared_desc', 'limit_announcement_id',
+            'effective_date', 'announcement_pub_date', 'announcement_url', 'announcement_title'
         ]
 
         f10_data = {k: cached_item[k] for k in static_keys if k in cached_item}
         fee_data = {k: cached_item[k] for k in fee_keys if k in cached_item}
         limit_data = {k: cached_item[k] for k in ann_keys if k in cached_item}
 
-        # 如果主页解析出了代销限购变动，同步更新
-        if 'limit_status' in page_data:
-            limit_data['daily_limit'] = page_data.get('daily_limit')
-            limit_data['limit_status'] = page_data.get('limit_status')
+        # 如果主页解析出的代销限购状态与缓存档案不一致，必须回查最新法定公告以防节假日/盘后临时暂停误判
+        cached_agency_st = cached_item.get('limit_status')
+        cached_agency_lim = cached_item.get('daily_limit')
+        page_st = page_data.get('limit_status')
+        page_lim = page_data.get('daily_limit')
+
+        if page_st and (page_st != cached_agency_st or page_lim != cached_agency_lim):
+            fresh_ann = scrape_limit_announcement(code)
+            if fresh_ann:
+                limit_data.update(fresh_ann)
+            # 若无新公告且页面仅显示临时"暂停申购"（常见于美股休市日或盘后维护），保留已核验法定限额
+            if (page_st == '暂停申购' and cached_agency_st and cached_agency_st != '暂停申购'
+                    and (not fresh_ann or fresh_ann.get('limit_announcement_id') == cached_item.get('limit_announcement_id'))):
+                page_data['limit_status'] = cached_agency_st
+                page_data['daily_limit'] = cached_agency_lim
+                limit_data['agency_limit_status'] = cached_agency_st
+                limit_data['agency_daily_limit'] = cached_agency_lim
+        else:
+            if cached_agency_st is not None:
+                limit_data.setdefault('agency_limit_status', cached_agency_st)
+                limit_data.setdefault('agency_daily_limit', cached_agency_lim)
 
     # 先合并除限额公告外的所有数据
     merged = {**base, **page_data, **f10_data, **fee_data}
