@@ -6762,27 +6762,35 @@ const App = (() => {
                     // Accurately compute US Eastern local time (America/New_York) handling EST / EDT transitions
                     const formatter = new Intl.DateTimeFormat('en-US', {
                         timeZone: 'America/New_York',
+                        year: 'numeric',
+                        month: 'numeric',
+                        day: 'numeric',
                         weekday: 'short',
                         hour: 'numeric',
                         minute: 'numeric',
                         hour12: false
                     });
                     const parts = formatter.formatToParts(now);
-                    let weekday = '';
-                    let hour = 0;
-                    let minute = 0;
+                    let year = 2026, month = 1, day = 1, weekday = '', hour = 0, minute = 0;
                     for (const p of parts) {
+                        if (p.type === 'year') year = parseInt(p.value, 10);
+                        if (p.type === 'month') month = parseInt(p.value, 10);
+                        if (p.type === 'day') day = parseInt(p.value, 10);
                         if (p.type === 'weekday') weekday = p.value;
                         if (p.type === 'hour') hour = parseInt(p.value, 10);
                         if (p.type === 'minute') minute = parseInt(p.value, 10);
                     }
                     if (hour === 24) hour = 0;
-                    const isWeekend = (weekday === 'Sat' || weekday === 'Sun');
                     const totalMin = hour * 60 + minute;
+                    const yyyymmdd = year * 10000 + month * 100 + day;
+                    const active23x5 = (yyyymmdd > 20261206) || (yyyymmdd === 20261206 && totalMin >= 21 * 60);
+                    const isWeekendClosed = active23x5
+                        ? (weekday === 'Sat' || (weekday === 'Sun' && totalMin < 21 * 60) || (weekday === 'Fri' && totalMin >= 20 * 60))
+                        : (weekday === 'Sat' || weekday === 'Sun');
 
                     badgeEl.classList.remove('market-open', 'market-pre', 'market-post', 'market-closed');
 
-                    if (isWeekend) {
+                    if (isWeekendClosed) {
                         statusEl.textContent = '美股周末休市 (CLOSED)';
                         badgeEl.classList.add('market-closed');
                     } else if (totalMin >= 9 * 60 + 30 && totalMin < 16 * 60) {
@@ -6794,8 +6802,11 @@ const App = (() => {
                     } else if (totalMin >= 16 * 60 && totalMin < 20 * 60) {
                         statusEl.textContent = '美股盘后交易中 (AFTER-HOURS)';
                         badgeEl.classList.add('market-post');
+                    } else if (active23x5 && (totalMin >= 21 * 60 || totalMin < 4 * 60)) {
+                        statusEl.textContent = '美股隔夜交易中 (OVERNIGHT 23/5)';
+                        badgeEl.classList.add('market-pre');
                     } else {
-                        statusEl.textContent = '美股休市中 (MARKET CLOSED)';
+                        statusEl.textContent = active23x5 ? '美股每日清算维护 (20:00-21:00 ET)' : '美股休市中 (MARKET CLOSED)';
                         badgeEl.classList.add('market-closed');
                     }
                 } catch (err) {
@@ -6904,21 +6915,26 @@ const App = (() => {
                 return null;
             }
 
-            // 2. 时段与频率计算及开盘倒计时秒数
+            // 2. 时段与频率计算及开盘倒计时秒数 (自动兼容 2026-12-07 美股 23/5 交易新制)
             function getSessionInfo() {
                 const ny = getNYParts();
-                const { weekday, totalSecs } = ny;
-                const isWeekend = (weekday === 'Sat' || weekday === 'Sun');
+                const { year, month, day, weekday, totalSecs } = ny;
+                const yyyymmdd = year * 10000 + month * 100 + day;
+                const active23x5 = (yyyymmdd > 20261206) || (yyyymmdd === 20261206 && totalSecs >= 21 * 3600);
+                const isWeekendClosed = active23x5
+                    ? (weekday === 'Sat' || (weekday === 'Sun' && totalSecs < 21 * 3600) || (weekday === 'Fri' && totalSecs >= 20 * 3600))
+                    : (weekday === 'Sat' || weekday === 'Sun');
                 const holiday = getUSMarketHoliday(ny);
 
                 const preOpenSecs = 4 * 3600;        // 04:00 盘前
                 const regOpenSecs = 9 * 3600 + 1800; // 09:30 盘中
                 const regCloseSecs = 16 * 3600;      // 16:00 闭市
-                const postCloseSecs = 20 * 3600;     // 20:00 盘后结束
+                const postCloseSecs = 20 * 3600;     // 20:00 盘后结束 / 每日清算维护开始
+                const overnightOpenSecs = 21 * 3600; // 21:00 隔夜时段开始 (23/5)
 
-                // 计算距下一个交易日 09:30 开盘的剩余秒数
+                // 计算距下一个常规交易日 09:30 开盘的剩余秒数
                 function calcNextOpenSeconds() {
-                    if (isWeekend) {
+                    if (weekday === 'Sat' || weekday === 'Sun') {
                         const daysToAdd = (weekday === 'Sat') ? 2 : 1;
                         return (86400 - totalSecs) + ((daysToAdd - 1) * 86400) + regOpenSecs;
                     }
@@ -6934,7 +6950,7 @@ const App = (() => {
 
                 const nextOpenSecs = calcNextOpenSeconds();
 
-                if (isWeekend) {
+                if (isWeekendClosed) {
                     return { status: 'CLOSED', interval: 0, label: '周末休市', isTrading: false, nextOpenSecs };
                 }
                 if (holiday) {
@@ -6949,7 +6965,10 @@ const App = (() => {
                 if (totalSecs >= regCloseSecs && totalSecs < postCloseSecs) {
                     return { status: 'AFTER-HOURS', interval: 60000, label: '盘后交易', isTrading: false, nextOpenSecs };
                 }
-                return { status: 'CLOSED', interval: 0, label: '闭市维护', isTrading: false, nextOpenSecs };
+                if (active23x5 && (totalSecs >= overnightOpenSecs || totalSecs < preOpenSecs)) {
+                    return { status: 'OVERNIGHT', interval: 60000, label: '隔夜交易', isTrading: false, nextOpenSecs };
+                }
+                return { status: 'CLOSED', interval: 0, label: active23x5 ? '清算维护' : '闭市维护', isTrading: false, nextOpenSecs };
             }
 
             function formatCountdown(secDiff) {
@@ -7208,11 +7227,13 @@ const App = (() => {
                 if (rangeFillEl) rangeFillEl.style.width = `${rangePct}%`;
                 if (rangeMarkerEl) rangeMarkerEl.style.left = `${rangePct}%`;
 
-                // 盘前 / 盘后标记 (仅在非盘中常规时段激活，绝不在盘中显示盘后)
+                // 盘前 / 盘后 / 隔夜标记 (仅在非盘中常规时段激活，绝不在盘中显示盘后)
                 if (extWrapEl && extPriceEl) {
-                    if (session.status !== 'REGULAR' && (session.status === 'PRE-MARKET' || session.status === 'AFTER-HOURS' || (item.extended_price && Math.abs(item.extended_price - curPrice) > 0.001))) {
+                    if (session.status !== 'REGULAR' && (session.status === 'PRE-MARKET' || session.status === 'AFTER-HOURS' || session.status === 'OVERNIGHT' || (item.extended_price && Math.abs(item.extended_price - curPrice) > 0.001))) {
                         extWrapEl.style.display = 'inline-flex';
-                        if (extLblEl) extLblEl.textContent = session.status === 'PRE-MARKET' ? '盘前' : '盘后';
+                        if (extLblEl) {
+                            extLblEl.textContent = session.status === 'PRE-MARKET' ? '盘前' : (session.status === 'OVERNIGHT' ? '隔夜' : '盘后');
+                        }
                         extPriceEl.textContent = (item.extended_price || curPrice).toFixed(2);
                     } else {
                         extWrapEl.style.display = 'none';
@@ -7542,12 +7563,17 @@ const App = (() => {
             try {
                 const now = new Date();
                 const nyTime = new Date(now.toLocaleString("en-US", { timeZone: "America/New_York" }));
+                const year = nyTime.getFullYear();
+                const month = nyTime.getMonth() + 1;
+                const dateNum = nyTime.getDate();
                 const day = nyTime.getDay();
                 const hours = nyTime.getHours();
                 const mins = nyTime.getMinutes();
                 const secs = nyTime.getSeconds();
                 const totalSecs = (hours * 3600) + (mins * 60) + secs;
                 const isWeekday = day >= 1 && day <= 5;
+                const yyyymmdd = year * 10000 + month * 100 + dateNum;
+                const active23x5 = (yyyymmdd > 20261206) || (yyyymmdd === 20261206 && totalSecs >= 21 * 3600);
 
                 const openSecs = 9 * 3600 + 30 * 60; // 34200 (09:30)
                 const closeSecs = 16 * 3600;          // 57600 (16:00)
@@ -7560,6 +7586,12 @@ const App = (() => {
                     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
                 }
 
+                const isOvernight23x5 = active23x5 && (
+                    (day === 0 && totalSecs >= 21 * 3600) ||
+                    (day >= 1 && day <= 4 && (totalSecs < 14400 || totalSecs >= 21 * 3600)) ||
+                    (day === 5 && totalSecs < 14400)
+                );
+
                 if (isWeekday && totalSecs >= openSecs && totalSecs < closeSecs) {
                     const remaining = closeSecs - totalSecs;
                     el.innerHTML = `<span style="color:var(--ok)">● 美股开盘交易中 (距收盘 ${fmtSecs(remaining)})</span>`;
@@ -7568,6 +7600,9 @@ const App = (() => {
                     el.innerHTML = `<span style="color:var(--warn)">◑ 美股盘前时段 (距开盘 ${fmtSecs(remaining)})</span>`;
                 } else if (isWeekday && totalSecs >= closeSecs && totalSecs < 72000) {
                     el.innerHTML = `<span style="color:var(--warn)">◐ 美股盘后交易时段</span>`;
+                } else if (isOvernight23x5) {
+                    const nextRegDiff = (totalSecs < openSecs) ? (openSecs - totalSecs) : ((86400 - totalSecs) + openSecs);
+                    el.innerHTML = `<span style="color:var(--warn)">◑ 美股隔夜交易中 23/5 (距常规开盘 ${fmtSecs(nextRegDiff)})</span>`;
                 } else {
                     let nextOpenDiff = 0;
                     if (isWeekday && totalSecs < 14400) {
@@ -7579,7 +7614,8 @@ const App = (() => {
                         else if (day === 0) daysToAdd = 1;
                         nextOpenDiff = (86400 - totalSecs) + ((daysToAdd - 1) * 86400) + openSecs;
                     }
-                    el.innerHTML = `<span style="color:var(--txt3)">○ 已休市 (距开盘 ${fmtSecs(nextOpenDiff)})</span>`;
+                    const closedLbl = (active23x5 && isWeekday && totalSecs >= 72000 && totalSecs < 75600) ? '每日清算维护' : '已休市';
+                    el.innerHTML = `<span style="color:var(--txt3)">○ ${closedLbl} (距开盘 ${fmtSecs(nextOpenDiff)})</span>`;
                 }
             } catch (e) {
                 el.textContent = '监测正常';
