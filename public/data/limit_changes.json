@@ -1,10 +1,220 @@
 {
-  "last_updated": "2026-12-03T20:09:38",
-  "today_date": "2026-12-03",
-  "today_count": 0,
-  "recent_7d_count": 2,
+  "last_updated": "2026-12-04T05:19:17",
+  "today_date": "2026-12-04",
+  "today_count": 3,
+  "recent_7d_count": 5,
   "total_monitored": 60,
   "history": [
+    {
+      "date": "2026-12-04",
+      "effective_date": "2026-12-07",
+      "announcement_pub_date": "2026-12-04",
+      "timestamp": "2026-12-04T05:19:17",
+      "code": "019524",
+      "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)A",
+      "index_type": "纳斯达克100",
+      "share_class": "A",
+      "change_type": "TIGHTENED",
+      "change_type_label": "额度下调 / 暂停申购",
+      "agency": {
+        "before_status": "限5元/日",
+        "after_status": "限5元/日",
+        "before_limit": 5,
+        "after_limit": 5,
+        "direction": "UNCHANGED"
+      },
+      "direct": {
+        "before_status": "限5元/日",
+        "after_status": "未开通直销",
+        "before_limit": 5,
+        "after_limit": 0,
+        "direction": "TIGHTENED"
+      },
+      "summary": "代销: 维持限5元/日；直销: 限5元/日 ➔ 未开通直销",
+      "announcement_id": "AN202612041832352834",
+      "announcement_url": "https://data.eastmoney.com/notices/detail/019524/AN202612041832352834.html",
+      "substitutes": [
+        {
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限200元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 200,
+          "max_quota": 200,
+          "score": 0
+        },
+        {
+          "code": "019441",
+          "name": "万家纳斯达克100指数发起式(QDII)A",
+          "share_class": "A",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0065,
+          "limit_status": "限5元/日",
+          "direct_limit_status": "限100元/日",
+          "daily_limit": 5,
+          "direct_daily_limit": 100,
+          "max_quota": 100,
+          "score": 0
+        },
+        {
+          "code": "019442",
+          "name": "万家纳斯达克100指数发起式(QDII)C",
+          "share_class": "C",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0085,
+          "limit_status": "限5元/日",
+          "direct_limit_status": "限100元/日",
+          "daily_limit": 5,
+          "direct_daily_limit": 100,
+          "max_quota": 100,
+          "score": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "effective_date": "2026-12-07",
+      "announcement_pub_date": "2026-12-04",
+      "timestamp": "2026-12-04T05:19:17",
+      "code": "019525",
+      "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)C",
+      "index_type": "纳斯达克100",
+      "share_class": "C",
+      "change_type": "TIGHTENED",
+      "change_type_label": "额度下调 / 暂停申购",
+      "agency": {
+        "before_status": "限5元/日",
+        "after_status": "限5元/日",
+        "before_limit": 5,
+        "after_limit": 5,
+        "direction": "UNCHANGED"
+      },
+      "direct": {
+        "before_status": "限5元/日",
+        "after_status": "未开通直销",
+        "before_limit": 5,
+        "after_limit": 0,
+        "direction": "TIGHTENED"
+      },
+      "summary": "代销: 维持限5元/日；直销: 限5元/日 ➔ 未开通直销",
+      "announcement_id": "AN202612041832352834",
+      "announcement_url": "https://data.eastmoney.com/notices/detail/019525/AN202612041832352834.html",
+      "substitutes": [
+        {
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限200元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 200,
+          "max_quota": 200,
+          "score": 0
+        },
+        {
+          "code": "019441",
+          "name": "万家纳斯达克100指数发起式(QDII)A",
+          "share_class": "A",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0065,
+          "limit_status": "限5元/日",
+          "direct_limit_status": "限100元/日",
+          "daily_limit": 5,
+          "direct_daily_limit": 100,
+          "max_quota": 100,
+          "score": 0
+        },
+        {
+          "code": "019442",
+          "name": "万家纳斯达克100指数发起式(QDII)C",
+          "share_class": "C",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0085,
+          "limit_status": "限5元/日",
+          "direct_limit_status": "限100元/日",
+          "daily_limit": 5,
+          "direct_daily_limit": 100,
+          "max_quota": 100,
+          "score": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "effective_date": "2026-12-07",
+      "announcement_pub_date": "2026-12-04",
+      "timestamp": "2026-12-04T05:19:17",
+      "code": "022664",
+      "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)I",
+      "index_type": "纳斯达克100",
+      "share_class": "I",
+      "change_type": "TIGHTENED",
+      "change_type_label": "额度下调 / 暂停申购",
+      "agency": {
+        "before_status": "限5元/日",
+        "after_status": "限5元/日",
+        "before_limit": 5,
+        "after_limit": 5,
+        "direction": "UNCHANGED"
+      },
+      "direct": {
+        "before_status": "限5元/日",
+        "after_status": "未开通直销",
+        "before_limit": 5,
+        "after_limit": 0,
+        "direction": "TIGHTENED"
+      },
+      "summary": "代销: 维持限5元/日；直销: 限5元/日 ➔ 未开通直销",
+      "announcement_id": "AN202612041832352834",
+      "announcement_url": "https://data.eastmoney.com/notices/detail/022664/AN202612041832352834.html",
+      "substitutes": [
+        {
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限200元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 200,
+          "max_quota": 200,
+          "score": 0
+        },
+        {
+          "code": "019441",
+          "name": "万家纳斯达克100指数发起式(QDII)A",
+          "share_class": "A",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0065,
+          "limit_status": "限5元/日",
+          "direct_limit_status": "限100元/日",
+          "daily_limit": 5,
+          "direct_daily_limit": 100,
+          "max_quota": 100,
+          "score": 0
+        },
+        {
+          "code": "019442",
+          "name": "万家纳斯达克100指数发起式(QDII)C",
+          "share_class": "C",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0085,
+          "limit_status": "限5元/日",
+          "direct_limit_status": "限100元/日",
+          "daily_limit": 5,
+          "direct_daily_limit": 100,
+          "max_quota": 100,
+          "score": 0
+        }
+      ]
+    },
     {
       "date": "2026-11-27",
       "effective_date": "2026-11-30",
