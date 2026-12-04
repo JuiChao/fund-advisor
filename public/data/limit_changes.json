@@ -68,10 +68,10 @@
           "index_type": "纳斯达克100",
           "total_fee": 0.008,
           "limit_status": "限100元/日",
-          "direct_limit_status": "限100元/日",
+          "direct_limit_status": "未开通直销",
           "daily_limit": 100,
-          "direct_daily_limit": 100,
-          "max_quota": 100.0,
+          "direct_daily_limit": 0,
+          "max_quota": 100,
           "score": 0
         }
       ]
