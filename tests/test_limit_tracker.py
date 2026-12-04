@@ -495,8 +495,141 @@ class TestLimitTracker(unittest.TestCase):
             result, _ = update_limit_changes_file(funds_now, old_funds_path=old_f_path, changes_path=ch_f_path)
             entry = result['history'][0]
             self.assertEqual(entry['announcement_id'], 'AN202612041832362004')
-            self.assertEqual(entry['announcement_url'], 'https://data.eastmoney.com/notices/detail/270042/AN202612041832362004.html')
+            self.assertEqual(entry['announcement_url'], 'https://data.eastmoney.com/notices/detail/021778/AN202612041832362004.html' if entry['code'] == '021778' else 'https://data.eastmoney.com/notices/detail/270042/AN202612041832362004.html')
             self.assertEqual(entry['notice_title'], '关于广发纳指100恢复申购业务的公告')
+
+    def test_update_limit_changes_chains_same_day_before_status(self):
+        """同日先发生 暂停申购->限5元/日，后续正式公告落地修正为 限5元/日->限200元/日 时，应自动串联为 暂停申购->限200元/日"""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ch_f_path = os.path.join(tmpdir, 'limit_changes.json')
+            old_f_path = os.path.join(tmpdir, 'funds_old.json')
+
+            from datetime import datetime, timezone, timedelta
+            today_str = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d')
+
+            funds_old = [
+                {
+                    'code': '021778', 'name': '广发纳指F', 'index_type': '纳斯达克100', 'share_class': 'F',
+                    'limit_status': '未开通代销', 'daily_limit': 0,
+                    'direct_limit_status': '限5元/日', 'direct_daily_limit': 5,
+                    'mgmt_fee': 0.008, 'custody_fee': 0.0025, 'sales_fee': 0.0013, 'score': 80
+                }
+            ]
+            funds_new = [
+                {
+                    'code': '021778', 'name': '广发纳指F', 'index_type': '纳斯达克100', 'share_class': 'F',
+                    'limit_status': '未开通代销', 'daily_limit': 0,
+                    'direct_limit_status': '限200元/日', 'direct_daily_limit': 200,
+                    'limit_announcement_id': 'AN202612041832362004',
+                    'announcement_pub_date': today_str,
+                    'effective_date': today_str,
+                    'announcement_url': 'https://data.eastmoney.com/notices/detail/021778/AN202612041832362004.html',
+                    'announcement_title': '关于广发纳指100恢复申购业务的公告',
+                    'mgmt_fee': 0.008, 'custody_fee': 0.0025, 'sales_fee': 0.0013, 'score': 80
+                }
+            ]
+            with open(old_f_path, 'w', encoding='utf-8') as f:
+                json.dump(funds_old, f)
+
+            earlier_today = {
+                'last_updated': f'{today_str}T08:47:00',
+                'today_date': today_str,
+                'today_count': 1,
+                'recent_7d_count': 1,
+                'total_monitored': 1,
+                'history': [
+                    {
+                        'date': today_str,
+                        'effective_date': today_str,
+                        'code': '021778',
+                        'name': '广发纳指F',
+                        'change_type': 'RELAXED',
+                        'agency': {
+                            'before_status': '未开通代销', 'after_status': '未开通代销',
+                            'before_limit': 0, 'after_limit': 0, 'direction': 'UNCHANGED'
+                        },
+                        'direct': {
+                            'before_status': '暂停申购', 'after_status': '限5元/日',
+                            'before_limit': 0, 'after_limit': 5, 'direction': 'RELAXED'
+                        },
+                        'summary': '代销: 维持未开通代销；直销: 暂停申购 ➔ 限5元/日',
+                        'announcement_id': None,
+                        'announcement_url': 'https://fundf10.eastmoney.com/jjgg_021778.html',
+                        'substitutes': []
+                    }
+                ]
+            }
+            with open(ch_f_path, 'w', encoding='utf-8') as f:
+                json.dump(earlier_today, f)
+
+            result, _ = update_limit_changes_file(funds_new, old_funds_path=old_f_path, changes_path=ch_f_path)
+            self.assertEqual(len(result['history']), 1)
+            entry = result['history'][0]
+            self.assertEqual(entry['direct']['before_status'], '暂停申购')
+            self.assertEqual(entry['direct']['before_limit'], 0)
+            self.assertEqual(entry['direct']['after_status'], '限200元/日')
+            self.assertEqual(entry['direct']['after_limit'], 200)
+            self.assertEqual(entry['summary'], '代销: 维持未开通代销；直销: 暂停申购 ➔ 限200元/日')
+            self.assertEqual(entry['announcement_id'], 'AN202612041832362004')
+
+    def test_update_limit_changes_drops_intraday_net_zero_flip_flop(self):
+        """同日早盘误判 暂停申购->限5元/日 后回退为 暂停申购，日内净变动为零，应自动清除虚假记录"""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ch_f_path = os.path.join(tmpdir, 'limit_changes.json')
+            old_f_path = os.path.join(tmpdir, 'funds_old.json')
+
+            from datetime import datetime, timezone, timedelta
+            today_str = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d')
+
+            funds_old = [
+                {
+                    'code': '021778', 'name': '广发纳指F', 'index_type': '纳斯达克100', 'share_class': 'F',
+                    'limit_status': '未开通代销', 'daily_limit': 0,
+                    'direct_limit_status': '限5元/日', 'direct_daily_limit': 5,
+                }
+            ]
+            funds_new = [
+                {
+                    'code': '021778', 'name': '广发纳指F', 'index_type': '纳斯达克100', 'share_class': 'F',
+                    'limit_status': '未开通代销', 'daily_limit': 0,
+                    'direct_limit_status': '暂停申购', 'direct_daily_limit': 0,
+                }
+            ]
+            with open(old_f_path, 'w', encoding='utf-8') as f:
+                json.dump(funds_old, f)
+
+            earlier_today = {
+                'last_updated': f'{today_str}T08:47:00',
+                'today_date': today_str,
+                'today_count': 1,
+                'recent_7d_count': 1,
+                'total_monitored': 1,
+                'history': [
+                    {
+                        'date': today_str,
+                        'effective_date': today_str,
+                        'code': '021778',
+                        'name': '广发纳指F',
+                        'change_type': 'RELAXED',
+                        'agency': {
+                            'before_status': '未开通代销', 'after_status': '未开通代销',
+                            'before_limit': 0, 'after_limit': 0, 'direction': 'UNCHANGED'
+                        },
+                        'direct': {
+                            'before_status': '暂停申购', 'after_status': '限5元/日',
+                            'before_limit': 0, 'after_limit': 5, 'direction': 'RELAXED'
+                        },
+                        'summary': '代销: 维持未开通代销；直销: 暂停申购 ➔ 限5元/日',
+                        'substitutes': []
+                    }
+                ]
+            }
+            with open(ch_f_path, 'w', encoding='utf-8') as f:
+                json.dump(earlier_today, f)
+
+            result, _ = update_limit_changes_file(funds_new, old_funds_path=old_f_path, changes_path=ch_f_path)
+            self.assertEqual(len(result['history']), 0)
+            self.assertEqual(result['today_count'], 0)
 
 
 if __name__ == '__main__':

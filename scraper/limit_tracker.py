@@ -320,18 +320,82 @@ def update_limit_changes_file(new_funds, old_funds_path=FUNDS_FILE, changes_path
     data = load_limit_changes(changes_path)
     existing_history = data.get('history', [])
 
-    # 如果今天该基金已有记录，用最新检测结果更新或去重
+    # 如果今天该基金已有记录，串联同日初始 before_status / before_limit，避免日内二次修正丢失早盘基准
     updated_history = []
     new_codes_today = {c['code'] for c in new_changes}
+    existing_today_map = {}
 
     for item in existing_history:
         # 保留不是今天的，或者今天但不在 new_codes_today 中的
         if item.get('date') == today_str and item.get('code') in new_codes_today:
+            existing_today_map.setdefault(item.get('code'), item)
             continue
         updated_history.append(item)
 
+    chained_new_changes = []
+    for chg in new_changes:
+        prev = existing_today_map.get(chg.get('code'))
+        if prev and isinstance(prev, dict):
+            prev_agency = prev.get('agency') or {}
+            prev_direct = prev.get('direct') or {}
+
+            if prev_agency.get('before_status') and prev_agency.get('before_status') != '—':
+                chg['agency']['before_status'] = prev_agency['before_status']
+                chg['agency']['before_limit'] = prev_agency.get('before_limit')
+            if prev_direct.get('before_status') and prev_direct.get('before_status') != '—':
+                chg['direct']['before_status'] = prev_direct['before_status']
+                chg['direct']['before_limit'] = prev_direct.get('before_limit')
+
+            a_before_st = chg['agency']['before_status']
+            a_after_st = chg['agency']['after_status']
+            d_before_st = chg['direct']['before_status']
+            d_after_st = chg['direct']['after_status']
+
+            agency_dir = classify_channel_direction(
+                a_before_st, chg['agency'].get('before_limit'),
+                a_after_st, chg['agency'].get('after_limit')
+            )
+            direct_dir = classify_channel_direction(
+                d_before_st, chg['direct'].get('before_limit'),
+                d_after_st, chg['direct'].get('after_limit')
+            )
+
+            # 若日内先变动后回退导致净变动为零，则不保留虚假变更记录
+            if agency_dir is None and direct_dir is None:
+                continue
+
+            chg['agency']['direction'] = agency_dir or 'UNCHANGED'
+            chg['direct']['direction'] = direct_dir or 'UNCHANGED'
+
+            if agency_dir == 'RELAXED' or direct_dir == 'RELAXED':
+                if agency_dir == 'TIGHTENED' or direct_dir == 'TIGHTENED':
+                    chg['change_type'] = 'CHANNEL_DIV'
+                    chg['change_type_label'] = '渠道分化调整'
+                else:
+                    chg['change_type'] = 'RELAXED'
+                    chg['change_type_label'] = '额度放宽 / 恢复申购'
+            elif agency_dir == 'TIGHTENED' or direct_dir == 'TIGHTENED':
+                chg['change_type'] = 'TIGHTENED'
+                chg['change_type_label'] = '额度下调 / 暂停申购'
+            else:
+                chg['change_type'] = 'MODIFIED'
+                chg['change_type_label'] = '限购状态变更'
+
+            parts = []
+            if agency_dir:
+                parts.append(f"代销: {a_before_st or '未记录'} ➔ {a_after_st or '未记录'}")
+            elif a_before_st and a_before_st != '—':
+                parts.append(f"代销: 维持{a_after_st or '原状'}")
+            if direct_dir:
+                parts.append(f"直销: {d_before_st or '未记录'} ➔ {d_after_st or '未记录'}")
+            elif d_before_st and d_before_st != '—':
+                parts.append(f"直销: 维持{d_after_st or '原状'}")
+            chg['summary'] = '；'.join(parts)
+
+        chained_new_changes.append(chg)
+
     # 追加今日新变动到最顶部 (时间倒序)
-    updated_history = new_changes + updated_history
+    updated_history = chained_new_changes + updated_history
 
     # 按照用户要求：
     # 1. 严格只保留近一周（7天）内的申购及额度变动记录，超过7天的自动清理

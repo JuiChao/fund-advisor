@@ -25,6 +25,7 @@ class FSMClause:
     action: Optional[str] = None       # 'SUSPEND', 'RESUME', 'ADJUST', 'RESTRICT', 'NOT_OFFERED'
     quota: Optional[int] = None
     raw_quota_str: Optional[str] = None
+    is_cancel_limit: bool = False
 
 
 @dataclass
@@ -68,8 +69,15 @@ class FinancialEventFSM:
         r'暂停(?:\S{0,35}?)?(?<!大额)申购|停止(?:\S{0,35}?)?(?:办理)?申购|暂停办理(?:\S{0,35}?)?(?<!大额)申购'
     )
 
+    # 显式取消限额/恢复大额模式（区别于泛化的“恢复申购”表头/导语）
+    CANCEL_LIMIT_REGEX = re.compile(
+        r'取消[^。；;\n]{0,30}?(?:限额|上限|限制|大额申购)|恢复(?:办理)?大额'
+    )
+
     # 恢复申购
-    RESUME_REGEX = re.compile(r'恢复办理|恢复申购|恢复大额|取消限额|取消大额|取消上限')
+    RESUME_REGEX = re.compile(
+        r'恢复办理|恢复(?:正常)?申购|恢复(?:办理)?大额|取消[^。；;\n]{0,30}?(?:限额|上限|限制|大额申购)'
+    )
 
     # 渠道未开通/暂不上线模式 (如: 暂不上线直销机构、未开通直销业务、不通过直销机构销售等)
     NOT_OFFERED_DIRECT_REGEX = re.compile(
@@ -117,9 +125,15 @@ class FinancialEventFSM:
                 result.event_type = 'RESUME'
 
         # 2. 正文清理与分句切分
-        text_clean = re.sub(r'<[^>]+>', ' ', content or '')
-        # 保留冒号后的段落换行，避免“具体措施如下：\n本基金A类...”将导语中全部份额混入首条分份额限额条款
-        text_clean = re.sub(r'(?<![。；;！!？?：:])\s*[\r\n]+\s*(?![0-9一二三四1234][、\.（(])', ' ', text_clean)
+        text_raw_clean = re.sub(r'<[^>]+>', ' ', content or '')
+        # 保留冒号后的段落换行，以及表格行（交易代码/该分级基金是否）后的换行，避免表格所有代码混入正文首条分份额条款
+        text_clean = re.sub(
+            r'(?<![。；;！!？?：:])\s*[\r\n]+\s*(?![0-9一二三四1234][、\.（(]|下属分级基金|该分级基金|本基金[A-Z])',
+            ' ',
+            text_raw_clean
+        )
+        # 兼容表格行末尾无标点直接衔接正文：在“下属分级基金/该分级基金”所在行与后续正文之间补断行
+        text_clean = re.sub(r'((?:下属分级基金|该分级基金)[^\n]*?(?:[0-9]{6}|[是否\-]))\s+(?=[^\s0-9是否\-])', r'\1\n', text_clean)
         # 兼容单行文本中“具体措施如下：/调整如下：”引导的分份额条款，防止跨句污染
         text_clean = re.sub(r'((?:具体)?(?:措施|规则|事项|调整|限制|内容|方案)如下[：:])', r'\1\n', text_clean)
         clauses_raw = cls.CLAUSE_SPLIT_REGEX.split(text_clean)
@@ -160,6 +174,7 @@ class FinancialEventFSM:
             # 动作识别与槽位提取
             action = None
             quota = None
+            is_cancel_limit = False
 
             # (a) 检查是否未开通/暂不上线渠道
             if cls.NOT_OFFERED_DIRECT_REGEX.search(cl):
@@ -180,15 +195,19 @@ class FinancialEventFSM:
                 action = 'SUSPEND'
                 quota = 0
             # (d) 检查限额（优先于恢复申购，避免“恢复申购并限制大额100元”复合句被误判为无限额开放）
-            elif cls.RESTRICT_REGEX.search(cl) and not ('取消' in cl and any(k in cl for k in ['限额', '上限', '大额', '限制'])):
+            elif cls.RESTRICT_REGEX.search(cl) and not cls.CANCEL_LIMIT_REGEX.search(cl) and not ('取消' in cl and any(k in cl for k in ['限额', '上限', '大额', '限制'])):
                 m_res = cls.RESTRICT_REGEX.search(cl)
                 action = 'RESTRICT'
                 val = m_res.group(1) or m_res.group(2) or m_res.group(3)
                 quota = int(float(val.replace(',', '')))
             # (e) 检查是否恢复申购（排除“恢复大额申购的具体时间另行公告”等预告句及含“限制大额/暂停大额”的复合标题/表头句）
-            elif cls.RESUME_REGEX.search(cl) and '另行公告' not in cl and not any(k in cl for k in ['限制大额', '暂停大额', '限制申购', '金额限制']):
+            elif cls.RESUME_REGEX.search(cl) and '另行公告' not in cl and (
+                cls.CANCEL_LIMIT_REGEX.search(cl)
+                or not any(k in cl for k in ['限制大额', '暂停大额', '限制申购', '金额限制'])
+            ):
                 action = 'RESUME'
                 quota = None
+                is_cancel_limit = bool(cls.CANCEL_LIMIT_REGEX.search(cl))
 
             parsed_clauses.append(FSMClause(
                 text=cl,
@@ -198,11 +217,12 @@ class FinancialEventFSM:
                 fund_codes=cl_codes,
                 share_classes=cl_classes,
                 action=action,
-                quota=quota
+                quota=quota,
+                is_cancel_limit=is_cancel_limit
             ))
 
-        # 结构化分级基金表格解析（如天弘代码与暂停/恢复业务映射表）
-        lines = [l.strip() for l in text_clean.splitlines() if l.strip()]
+        # 结构化分级基金表格解析（如天弘代码与暂停/恢复业务映射表，使用保留原始换行的 text_raw_clean）
+        lines = [l.strip() for l in text_raw_clean.splitlines() if l.strip()]
         for i, line in enumerate(lines):
             line_codes = re.findall(r'([0-9]{6})', line)
             if len(line_codes) >= 2:
@@ -249,16 +269,20 @@ class FinancialEventFSM:
             def _should_replace(existing, candidate):
                 if existing is None:
                     return True
+                # 显式取消限额/恢复大额申购优先于同层级的历史背景限额或泛化恢复
+                if candidate.action == 'RESUME' and candidate.is_cancel_limit and not (existing.action == 'RESUME' and existing.is_cancel_limit):
+                    return True
                 # 具体限额/调整/暂停/未开通动作优先于泛化的“恢复申购”表述（如标题/表头“是否恢复申购=是”+正文限额）
-                if existing.action == 'RESUME' and candidate.action != 'RESUME':
+                if existing.action == 'RESUME' and not existing.is_cancel_limit and candidate.action != 'RESUME':
                     return True
                 return False
 
             for c in parsed_clauses:
                 if c.channel in allowed_channels and c.action:
                     if target_cd and (c.fund_code == target_cd or target_cd in c.fund_codes):
-                        if _should_replace(p1_code_match, c):
-                            p1_code_match = c
+                        if not (target_sc and c.share_classes and target_sc not in c.share_classes):
+                            if _should_replace(p1_code_match, c):
+                                p1_code_match = c
                     elif target_sc and (c.share_class == target_sc or target_sc in c.share_classes):
                         if not c.fund_codes or (target_cd and target_cd in c.fund_codes):
                             if _should_replace(p2_class_match, c):
@@ -268,9 +292,9 @@ class FinancialEventFSM:
                             p3_general = c
 
             match_c = p1_code_match or p2_class_match or p3_general
-            # 若高优先级仅命中表头/表格的 RESUME，而正文同份额或全局明确规定了数值限额（RESTRICT/ADJUST），
-            # 必须以正文数值限额为准（如标题仅写“恢复申购”，正文第2条规定 A/C 限5元、F 限200元）
-            if match_c and match_c.action == 'RESUME':
+            # 仅当高优先级命中的是泛化表头/表格的 RESUME（非显式取消限额），而正文同份额或全局明确规定了数值限额（RESTRICT/ADJUST），
+            # 才以正文数值限额为准（如标题仅写“恢复申购”，正文第2条规定 A/C 限5元、F 限200元）
+            if match_c and match_c.action == 'RESUME' and not match_c.is_cancel_limit:
                 for fallback_c in (p2_class_match, p3_general):
                     if fallback_c and fallback_c.action in ('RESTRICT', 'ADJUST'):
                         match_c = fallback_c

@@ -241,6 +241,39 @@ class TestFinancialEventFSM(unittest.TestCase):
         self.assertFalse(res_f.is_agency_explicit)
         self.assertFalse(res_f.is_direct_explicit)
 
+    def test_hybrid_cancel_and_restrict_with_historical_cap(self):
+        """混合公告：A/C 类显式取消大额申购限制，F 类限额 200 元，且正文提及历史限额 100 元时，A/C 不得被历史/全局限额覆盖"""
+        title = "关于某纳斯达克100联接基金恢复申购及调整大额申购限额的公告"
+        content = """
+        下属分级基金的交易代码 270042 006479 021778
+        该分级基金是否恢复申购 是 是 是
+        本基金A类（270042）、C类（006479）人民币份额自2026年12月4日起取消大额申购限制，恢复正常申购业务。
+        本基金F类（021778）人民币份额单日单个基金账户累计申购金额不得超过200.00元。
+        此前本基金单日单个基金账户累计申购金额限额为100.00元。
+        """
+        res_a = FinancialEventFSM.parse_announcement(content, title=title, fund_code='270042', share_class='A')
+        self.assertEqual(res_a.direct_limit_status, '开放申购')
+        self.assertIsNone(res_a.direct_daily_limit)
+        self.assertEqual(res_a.agency_limit_status, '开放申购')
+        self.assertIsNone(res_a.agency_daily_limit)
+
+        res_f = FinancialEventFSM.parse_announcement(content, title=title, fund_code='021778', share_class='F')
+        self.assertEqual(res_f.direct_limit_status, '限200元/日')
+        self.assertEqual(res_f.direct_daily_limit, 200)
+
+    def test_cancel_limit_with_intervening_share_class_and_historical_cap(self):
+        """正文先提历史限额、后以“取消本基金A类份额（270042）大额申购限制，恢复正常申购业务”解除限额时，应判定为开放申购"""
+        title = "关于某基金恢复大额申购业务的公告"
+        content = """
+        此前本基金A类份额（270042）单日单个基金账户累计申购金额不得超过100元。
+        现本公司决定自2026年12月4日起取消本基金A类份额（270042）大额申购限制，恢复正常申购业务。
+        """
+        res = FinancialEventFSM.parse_announcement(content, title=title, fund_code='270042', share_class='A')
+        self.assertEqual(res.direct_limit_status, '开放申购')
+        self.assertIsNone(res.direct_daily_limit)
+        self.assertEqual(res.agency_limit_status, '开放申购')
+        self.assertIsNone(res.agency_daily_limit)
+
 
 if __name__ == '__main__':
     unittest.main()

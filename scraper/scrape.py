@@ -558,7 +558,7 @@ def scrape_limit_announcement(code):
         )
         has_body_restriction = bool(
             (FinancialEventFSM.ADJUST_REGEX.search(text_norm) or FinancialEventFSM.RESTRICT_REGEX.search(text_norm))
-            and not re.search(r'取消(?:大额)?(?:申购)?(?:限额|上限|限制)', text_norm)
+            and not FinancialEventFSM.CANCEL_LIMIT_REGEX.search(text_norm)
         )
         is_resumption = (('恢复' in target_title and '申购' in target_title) or
                          ('取消' in target_title and any(k in target_title for k in ['限额', '上限', '规模', '额度']))) and not has_title_restriction and not has_body_restriction
