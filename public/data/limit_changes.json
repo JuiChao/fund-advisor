@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T05:19:17",
+  "last_updated": "2026-12-04T08:48:28",
   "today_date": "2026-12-04",
   "today_count": 3,
   "recent_7d_count": 5,
@@ -7,103 +7,47 @@
   "history": [
     {
       "date": "2026-12-04",
-      "effective_date": "2026-12-07",
+      "effective_date": "2026-12-04",
       "announcement_pub_date": "2026-12-04",
-      "timestamp": "2026-12-04T05:19:17",
-      "code": "019524",
-      "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)A",
-      "index_type": "纳斯达克100",
-      "share_class": "A",
-      "change_type": "TIGHTENED",
-      "change_type_label": "额度下调 / 暂停申购",
-      "agency": {
-        "before_status": "限5元/日",
-        "after_status": "限5元/日",
-        "before_limit": 5,
-        "after_limit": 5,
-        "direction": "UNCHANGED"
-      },
-      "direct": {
-        "before_status": "限5元/日",
-        "after_status": "未开通直销",
-        "before_limit": 5,
-        "after_limit": 0,
-        "direction": "TIGHTENED"
-      },
-      "summary": "代销: 维持限5元/日；直销: 限5元/日 ➔ 未开通直销",
-      "announcement_id": "AN202612041832352834",
-      "announcement_url": "https://data.eastmoney.com/notices/detail/019524/AN202612041832352834.html",
-      "substitutes": [
-        {
-          "code": "021000",
-          "name": "南方纳斯达克100指数发起(QDII)I",
-          "share_class": "I",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0066,
-          "limit_status": "未开通代销",
-          "direct_limit_status": "限200元/日",
-          "daily_limit": 0,
-          "direct_daily_limit": 200,
-          "max_quota": 200,
-          "score": 0
-        },
-        {
-          "code": "019441",
-          "name": "万家纳斯达克100指数发起式(QDII)A",
-          "share_class": "A",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0065,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限100元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 100,
-          "max_quota": 100,
-          "score": 0
-        },
-        {
-          "code": "019442",
-          "name": "万家纳斯达克100指数发起式(QDII)C",
-          "share_class": "C",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0085,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限100元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 100,
-          "max_quota": 100,
-          "score": 0
-        }
-      ]
-    },
-    {
-      "date": "2026-12-04",
-      "effective_date": "2026-12-07",
-      "announcement_pub_date": "2026-12-04",
-      "timestamp": "2026-12-04T05:19:17",
-      "code": "019525",
-      "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)C",
+      "timestamp": "2026-12-04T08:47:23",
+      "code": "006479",
+      "name": "广发纳斯达克100ETF联接人民币(QDII)C",
       "index_type": "纳斯达克100",
       "share_class": "C",
-      "change_type": "TIGHTENED",
-      "change_type_label": "额度下调 / 暂停申购",
+      "change_type": "RELAXED",
+      "change_type_label": "额度放宽 / 恢复申购",
       "agency": {
-        "before_status": "限5元/日",
+        "before_status": "暂停申购",
         "after_status": "限5元/日",
-        "before_limit": 5,
+        "before_limit": 0,
         "after_limit": 5,
-        "direction": "UNCHANGED"
+        "direction": "RELAXED"
       },
       "direct": {
-        "before_status": "限5元/日",
-        "after_status": "未开通直销",
-        "before_limit": 5,
-        "after_limit": 0,
-        "direction": "TIGHTENED"
+        "before_status": "暂停申购",
+        "after_status": "限5元/日",
+        "before_limit": 0,
+        "after_limit": 5,
+        "direction": "RELAXED"
       },
-      "summary": "代销: 维持限5元/日；直销: 限5元/日 ➔ 未开通直销",
-      "announcement_id": "AN202612041832352834",
-      "announcement_url": "https://data.eastmoney.com/notices/detail/019525/AN202612041832352834.html",
+      "summary": "代销: 暂停申购 ➔ 限5元/日；直销: 暂停申购 ➔ 限5元/日",
+      "announcement_id": null,
+      "announcement_url": "https://fundf10.eastmoney.com/jjgg_006479.html",
+      "notice_title": "",
       "substitutes": [
+        {
+          "code": "022525",
+          "name": "天弘纳斯达克100指数发起(QDII)D",
+          "share_class": "D",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.008,
+          "limit_status": "开放申购",
+          "direct_limit_status": "开放申购",
+          "daily_limit": null,
+          "direct_daily_limit": null,
+          "max_quota": 999999999.0,
+          "score": 0
+        },
         {
           "code": "021000",
           "name": "南方纳斯达克100指数发起(QDII)I",
@@ -114,7 +58,7 @@
           "direct_limit_status": "限200元/日",
           "daily_limit": 0,
           "direct_daily_limit": 200,
-          "max_quota": 200,
+          "max_quota": 200.0,
           "score": 0
         },
         {
@@ -127,53 +71,54 @@
           "direct_limit_status": "限100元/日",
           "daily_limit": 5,
           "direct_daily_limit": 100,
-          "max_quota": 100,
-          "score": 0
-        },
-        {
-          "code": "019442",
-          "name": "万家纳斯达克100指数发起式(QDII)C",
-          "share_class": "C",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0085,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限100元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 100,
-          "max_quota": 100,
+          "max_quota": 100.0,
           "score": 0
         }
       ]
     },
     {
       "date": "2026-12-04",
-      "effective_date": "2026-12-07",
+      "effective_date": "2026-12-04",
       "announcement_pub_date": "2026-12-04",
-      "timestamp": "2026-12-04T05:19:17",
-      "code": "022664",
-      "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)I",
+      "timestamp": "2026-12-04T08:47:23",
+      "code": "021778",
+      "name": "广发纳指100ETF联接(QDII)人民币F",
       "index_type": "纳斯达克100",
-      "share_class": "I",
-      "change_type": "TIGHTENED",
-      "change_type_label": "额度下调 / 暂停申购",
+      "share_class": "F",
+      "change_type": "RELAXED",
+      "change_type_label": "额度放宽 / 恢复申购",
       "agency": {
-        "before_status": "限5元/日",
-        "after_status": "限5元/日",
-        "before_limit": 5,
-        "after_limit": 5,
-        "direction": "UNCHANGED"
+        "before_status": "暂停申购",
+        "after_status": "未开通代销",
+        "before_limit": 0,
+        "after_limit": 0,
+        "direction": "CHANGED"
       },
       "direct": {
-        "before_status": "限5元/日",
-        "after_status": "未开通直销",
-        "before_limit": 5,
-        "after_limit": 0,
-        "direction": "TIGHTENED"
+        "before_status": "暂停申购",
+        "after_status": "限5元/日",
+        "before_limit": 0,
+        "after_limit": 5,
+        "direction": "RELAXED"
       },
-      "summary": "代销: 维持限5元/日；直销: 限5元/日 ➔ 未开通直销",
-      "announcement_id": "AN202612041832352834",
-      "announcement_url": "https://data.eastmoney.com/notices/detail/022664/AN202612041832352834.html",
+      "summary": "代销: 暂停申购 ➔ 未开通代销；直销: 暂停申购 ➔ 限5元/日",
+      "announcement_id": null,
+      "announcement_url": "https://fundf10.eastmoney.com/jjgg_021778.html",
+      "notice_title": "",
       "substitutes": [
+        {
+          "code": "022525",
+          "name": "天弘纳斯达克100指数发起(QDII)D",
+          "share_class": "D",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.008,
+          "limit_status": "开放申购",
+          "direct_limit_status": "开放申购",
+          "daily_limit": null,
+          "direct_daily_limit": null,
+          "max_quota": 999999999.0,
+          "score": 0
+        },
         {
           "code": "021000",
           "name": "南方纳斯达克100指数发起(QDII)I",
@@ -184,7 +129,7 @@
           "direct_limit_status": "限200元/日",
           "daily_limit": 0,
           "direct_daily_limit": 200,
-          "max_quota": 200,
+          "max_quota": 200.0,
           "score": 0
         },
         {
@@ -197,20 +142,78 @@
           "direct_limit_status": "限100元/日",
           "daily_limit": 5,
           "direct_daily_limit": 100,
-          "max_quota": 100,
+          "max_quota": 100.0,
+          "score": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "effective_date": "2026-12-04",
+      "announcement_pub_date": "2026-12-04",
+      "timestamp": "2026-12-04T08:47:23",
+      "code": "270042",
+      "name": "广发纳斯达克100ETF联接人民币(QDII)A",
+      "index_type": "纳斯达克100",
+      "share_class": "A",
+      "change_type": "RELAXED",
+      "change_type_label": "额度放宽 / 恢复申购",
+      "agency": {
+        "before_status": "暂停申购",
+        "after_status": "限5元/日",
+        "before_limit": 0,
+        "after_limit": 5,
+        "direction": "RELAXED"
+      },
+      "direct": {
+        "before_status": "暂停申购",
+        "after_status": "限5元/日",
+        "before_limit": 0,
+        "after_limit": 5,
+        "direction": "RELAXED"
+      },
+      "summary": "代销: 暂停申购 ➔ 限5元/日；直销: 暂停申购 ➔ 限5元/日",
+      "announcement_id": null,
+      "announcement_url": "https://fundf10.eastmoney.com/jjgg_270042.html",
+      "notice_title": "",
+      "substitutes": [
+        {
+          "code": "022525",
+          "name": "天弘纳斯达克100指数发起(QDII)D",
+          "share_class": "D",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.008,
+          "limit_status": "开放申购",
+          "direct_limit_status": "开放申购",
+          "daily_limit": null,
+          "direct_daily_limit": null,
+          "max_quota": 999999999.0,
           "score": 0
         },
         {
-          "code": "019442",
-          "name": "万家纳斯达克100指数发起式(QDII)C",
-          "share_class": "C",
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
           "index_type": "纳斯达克100",
-          "total_fee": 0.0085,
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限200元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 200,
+          "max_quota": 200.0,
+          "score": 0
+        },
+        {
+          "code": "019441",
+          "name": "万家纳斯达克100指数发起式(QDII)A",
+          "share_class": "A",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0065,
           "limit_status": "限5元/日",
           "direct_limit_status": "限100元/日",
           "daily_limit": 5,
           "direct_daily_limit": 100,
-          "max_quota": 100,
+          "max_quota": 100.0,
           "score": 0
         }
       ]

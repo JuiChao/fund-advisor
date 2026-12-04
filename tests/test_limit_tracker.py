@@ -266,6 +266,87 @@ class TestLimitTracker(unittest.TestCase):
         self.assertIn('代销: 限10元/日 ➔ 限5元/日', ch['summary'])
         self.assertIn('直销: 维持限100元/日', ch['summary'])
 
+    def test_live_resumption_with_stale_announcement_uses_today_and_list_url(self):
+        """实盘从暂停申购恢复为正向限额但 F10 公告超过 7 天前时，应使用当日日期并链接至公告列表页"""
+        old_map = {
+            '270042': {
+                'code': '270042',
+                'name': '广发纳斯达克100ETF联接人民币(QDII)A',
+                'index_type': '纳斯达克100',
+                'share_class': 'A',
+                'limit_status': '暂停申购',
+                'daily_limit': 0,
+                'direct_limit_status': '暂停申购',
+                'direct_daily_limit': 0,
+                'limit_announcement_id': 'AN202611261832048804',
+                'announcement_pub_date': '2026-11-26',
+            }
+        }
+        new_list = [
+            {
+                'code': '270042',
+                'name': '广发纳斯达克100ETF联接人民币(QDII)A',
+                'index_type': '纳斯达克100',
+                'share_class': 'A',
+                'limit_status': '限5元/日',
+                'daily_limit': 5,
+                'direct_limit_status': '限5元/日',
+                'direct_daily_limit': 5,
+                'limit_announcement_id': 'AN202611261832048804',
+                'announcement_pub_date': '2026-11-26',
+                'announcement_title': '关于继续暂停申购业务的提示性公告',
+            }
+        ]
+        changes = diff_fund_limits(old_map, new_list, today_str='2026-12-04')
+        self.assertEqual(len(changes), 1)
+        ch = changes[0]
+        self.assertEqual(ch['date'], '2026-12-04')
+        self.assertEqual(ch['effective_date'], '2026-12-04')
+        self.assertEqual(ch['announcement_url'], 'https://fundf10.eastmoney.com/jjgg_270042.html')
+        self.assertIsNone(ch['announcement_id'])
+        self.assertEqual(ch['notice_title'], '')
+
+    def test_find_substitutes_ranks_unlimited_above_capped(self):
+        """无限额“开放申购”(daily_limit=None) 标的在平替排序中应排在限额标的前面，不得被当作 0"""
+        funds = [
+            {
+                'code': '019441',
+                'name': '万家纳指A',
+                'index_type': '纳斯达克100',
+                'share_class': 'A',
+                'limit_status': '限5元/日',
+                'daily_limit': 5,
+                'direct_limit_status': '限5元/日',
+                'direct_daily_limit': 5,
+                'mgmt_fee': 0.005, 'custody_fee': 0.0015, 'sales_fee': 0.0, 'score': 80
+            },
+            {
+                'code': '000834',
+                'name': '大成纳指A',
+                'index_type': '纳斯达克100',
+                'share_class': 'A',
+                'limit_status': '限100元/日',
+                'daily_limit': 100,
+                'direct_limit_status': '限100元/日',
+                'direct_daily_limit': 100,
+                'mgmt_fee': 0.005, 'custody_fee': 0.0015, 'sales_fee': 0.0, 'score': 90
+            },
+            {
+                'code': '099999',
+                'name': '测试无限额纳指A',
+                'index_type': '纳斯达克100',
+                'share_class': 'A',
+                'limit_status': '开放申购',
+                'daily_limit': None,
+                'direct_limit_status': '开放申购',
+                'direct_daily_limit': None,
+                'mgmt_fee': 0.006, 'custody_fee': 0.0015, 'sales_fee': 0.0, 'score': 75
+            }
+        ]
+        subs = find_substitutes(funds[0], funds, max_count=2)
+        self.assertEqual(subs[0]['code'], '099999')
+        self.assertGreater(subs[0]['max_quota'], subs[1]['max_quota'])
+
 
 if __name__ == '__main__':
     unittest.main()

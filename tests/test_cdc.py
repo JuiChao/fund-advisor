@@ -129,6 +129,65 @@ class TestCDCIncremental(unittest.TestCase):
         self.assertEqual(merged['direct_daily_limit'], 100)
         self.assertEqual(merged['direct_limit_status'], '限100元/日')
 
+    def test_cdc_isolates_t_class_announcement(self):
+        """CDC 公告流中 T 类份额专属公告不得触发同家族 A/C/I 类重抓"""
+        universe = ['019524', '019525', '022664']
+        fb = {
+            '019524': {'name': '华泰柏瑞纳斯达克100ETF发起式联接(QDII)A', 'index_type': '纳斯达克100', 'share_class': 'A', 'manager_company': '华泰柏瑞基金'},
+            '019525': {'name': '华泰柏瑞纳斯达克100ETF发起式联接(QDII)C', 'index_type': '纳斯达克100', 'share_class': 'C', 'manager_company': '华泰柏瑞基金'},
+            '022664': {'name': '华泰柏瑞纳斯达克100ETF发起式联接(QDII)I', 'index_type': '纳斯达克100', 'share_class': 'I', 'manager_company': '华泰柏瑞基金'},
+        }
+        feed_items = [
+            {
+                'FUNDCODE': '019524',
+                'TITLE': '华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)T类份额开放日常申购及限制大额申购业务公告',
+                'PUBLISHDATEDesc': '2026-12-04',
+                'ID': 'AN202612041832352834'
+            }
+        ]
+        affected = detect_cdc_affected_funds(feed_items, universe, fb)
+        self.assertEqual(len(affected), 0)
+
+    @patch('scrape.scrape_limit_announcement')
+    @patch('scrape.scrape_fund_page')
+    def test_live_positive_quota_overrides_stale_suspension(self, mock_fund_page, mock_ann):
+        """实盘页面已明确开放正向限额(如限5元/日)而 F10 停购公告已陈旧(>1天)时，应采信实盘正向限额"""
+        mock_fund_page.return_value = {
+            'limit_status': '限5元/日',
+            'daily_limit': 5,
+            'return_1yr': 0.25,
+        }
+        mock_ann.return_value = {
+            'limit_announcement_id': 'AN202001010000000001',
+            'announcement_pub_date': '2020-01-01',
+            'direct_limit_status': '暂停申购',
+            'direct_daily_limit': 0,
+            'agency_limit_status': '暂停申购',
+            'agency_daily_limit': 0,
+        }
+        fallback_item = {
+            'code': '270042',
+            'name': '广发纳斯达克100ETF联接人民币(QDII)A',
+            'share_class': 'A',
+            'daily_limit': 0,
+            'limit_status': '暂停申购',
+            'direct_daily_limit': 0,
+            'direct_limit_status': '暂停申购',
+            'limit_announcement_id': 'AN202001010000000001',
+            'announcement_pub_date': '2020-01-01',
+        }
+        merged, _ = scrape_single_fund_record(
+            code='270042',
+            index_type='纳斯达克100',
+            fallback_item=fallback_item,
+            cached_item=dict(fallback_item),
+            full_refresh=False
+        )
+        self.assertEqual(merged['limit_status'], '限5元/日')
+        self.assertEqual(merged['daily_limit'], 5)
+        self.assertEqual(merged['direct_limit_status'], '限5元/日')
+        self.assertEqual(merged['direct_daily_limit'], 5)
+
 
 if __name__ == '__main__':
     unittest.main()

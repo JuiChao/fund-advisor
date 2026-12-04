@@ -343,6 +343,51 @@ def is_quota_announcement_title(title):
     return any(re.search(p, title) for p in patterns)
 
 
+def extract_title_share_classes(title):
+    """从公告标题中提取所有明确提及的份额类别字母（支持任意 [A-Z] 份额，如 A类/C类/T类份额/I端），排除 ETF/QDII/LOF 等英文缩写"""
+    if not title:
+        return set()
+    return set(re.findall(r'(?<![A-Za-z])([A-Z])\s*(?:类|份额|端)', title))
+
+
+def _is_announcement_older_than_days(limit_data, days=1):
+    """判断公告发布日期是否早于当前北京时间超过 days 天"""
+    if not isinstance(limit_data, dict):
+        return False
+    pub_str = limit_data.get('announcement_pub_date')
+    if not pub_str:
+        aid = limit_data.get('limit_announcement_id') or ''
+        m = re.match(r'^AN(\d{4})(\d{2})(\d{2})', str(aid))
+        if m:
+            pub_str = f'{m.group(1)}-{m.group(2)}-{m.group(3)}'
+    if not pub_str:
+        return False
+    try:
+        from datetime import datetime, timezone, timedelta
+        tz_bj = timezone(timedelta(hours=8))
+        today_bj = datetime.now(tz_bj).date()
+        pub_dt = datetime.strptime(str(pub_str)[:10], '%Y-%m-%d').date()
+        return (today_bj - pub_dt).days > days
+    except Exception:
+        return False
+
+
+def _is_excluded_announcement_title(title):
+    """排除节假日休市、纯美元份额、纯总规模上限等非单日人民币限额公告"""
+    if not title:
+        return True
+    if any(k in title for k in ['节假日', '非交易日', '休市', '主要投资市场节假日']):
+        return True
+    if any(k in title for k in ['美元份额', '美元现汇', '美元现钞']) and '人民币' not in title:
+        return True
+    if any(k in title for k in ['取消总规模上限', '总规模上限', '规模上限', '总规模']) and '大额' not in title and '限额' not in title:
+        return True
+    return False
+
+
+_LAST_PAGE_STATUS = {}
+
+
 def scrape_limit_announcement(code):
     """从基金公告中提取直销与代销渠道限购信息"""
     try:
@@ -359,33 +404,25 @@ def scrape_limit_announcement(code):
         # 查找最新的限购相关公告（标题关键词与正则跨句匹配）
         target_ann_id = None
         target_pub_date = None
-        # 根据当前基金份额类型，动态排除其他互斥份额的专属公告
+        # 根据当前基金份额类型，动态排除其他互斥份额（含 T类 等任意 [A-Z] 份额）的专属公告
         fallback_item = _FB_DATA.get(code, {})
-        my_class = fallback_item.get('share_class', '')
-        all_classes = {'A', 'C', 'D', 'E', 'I', 'F', 'H'}
-        other_classes = all_classes - {my_class} if my_class else {'E', 'I', 'F', 'H'}
-        exclude_keywords = [f'{c}类' for c in other_classes]
+        my_class = (fallback_item.get('share_class') or '').upper()
         target_title = ''
         for item in data.get('Data', []):
             title = item.get('TITLE', '')
 
-            # 如果公告明确指明了本份额（如标题含"A类"或"C类"），绝不排除
-            if my_class and f'{my_class}类' in title:
-                pass
-            elif any(k in title for k in exclude_keywords):
-                # 只有当公告明确指定了其他份额，且未提及本份额时，才排除
-                continue
+            # 通用 [A-Z] 份额隔离：若标题明确指明了特定份额，必须包含本份额才采纳
+            title_classes = extract_title_share_classes(title)
+            if title_classes:
+                if my_class:
+                    if my_class not in title_classes:
+                        continue
+                else:
+                    if not (title_classes & {'A', 'C'}):
+                        continue
 
-            # 排除节假日/休市临时暂停公告（此类公告属于市场休市，非日常申购限额政策）
-            if any(k in title for k in ['节假日', '非交易日', '休市', '主要投资市场节假日']):
-                continue
-
-            # 排除纯美元份额公告（所有收录标的均为人民币份额）
-            if any(k in title for k in ['美元份额', '美元现汇', '美元现钞']) and '人民币' not in title:
-                continue
-
-            # 排除纯总规模/资产规模上限变更公告（此类公告属于基金资产上限按比例确认，非单日单账户日常申购额度政策）
-            if any(k in title for k in ['取消总规模上限', '总规模上限', '规模上限', '总规模']) and '大额' not in title and '限额' not in title:
+            # 排除节假日/休市临时暂停、纯美元份额及纯总规模上限公告
+            if _is_excluded_announcement_title(title):
                 continue
             
             if is_quota_announcement_title(title):
@@ -511,9 +548,13 @@ def scrape_limit_announcement(code):
                 result['direct_limit_status'] = '暂停申购'
                 return result
 
-        # === 优先匹配恢复申购 / 取消大额申购限制公告 ===
-        is_resumption = ('恢复' in target_title and '申购' in target_title) or \
-                        ('取消' in target_title and any(k in target_title for k in ['限额', '上限', '规模', '额度']))
+        # === 优先匹配恢复申购 / 取消大额申购限制公告（严格排除“恢复申购+限制大额”等复合限额公告） ===
+        has_title_restriction = (
+            any(k in target_title for k in ['限制大额', '暂停大额', '限制申购', '调整大额', '金额限制'])
+            or ('限额' in target_title and '取消' not in target_title)
+        )
+        is_resumption = (('恢复' in target_title and '申购' in target_title) or
+                         ('取消' in target_title and any(k in target_title for k in ['限额', '上限', '规模', '额度']))) and not has_title_restriction
         if is_resumption:
             # 确认是否仅适用于代销渠道
             if '代销' in target_title and '直销' not in target_title:
@@ -718,44 +759,67 @@ def detect_cdc_affected_funds(feed_items, universe_codes, fallback_data):
                     bros.add(c2)
         family_map[c1] = bros
 
+    def _infer_share_class(c):
+        info = fallback_data.get(c, {})
+        sc = (info.get('share_class') or '').upper()
+        if sc:
+            return sc
+        nm = info.get('name', '')
+        m_sc = re.search(r'(?<![A-Za-z])([A-Z])(?:类|份额|端)?$', nm)
+        return m_sc.group(1) if m_sc else ''
+
     for item in feed_items:
         fc = item.get('FUNDCODE')
         title = item.get('TITLE', '')
-        # 排除节假日临时休市和纯美元份额
-        if any(k in title for k in ['节假日', '非交易日', '休市', '主要投资市场节假日']):
-            continue
-        if any(k in title for k in ['美元份额', '美元现汇', '美元现钞']) and '人民币' not in title:
-            continue
-        if any(k in title for k in ['取消总规模上限', '总规模上限']) and '大额' not in title and '限额' not in title:
+        # 排除节假日临时休市、纯美元份额、纯总规模上限
+        if _is_excluded_announcement_title(title):
             continue
 
         is_quota_event = is_quota_announcement_title(title)
         if not is_quota_event:
             continue
 
+        title_classes = extract_title_share_classes(title)
+
+        def _filter_bros_by_class(bros_set):
+            if not title_classes:
+                return set(bros_set)
+            matched = set()
+            for c in bros_set:
+                sc = _infer_share_class(c)
+                if sc:
+                    if sc in title_classes:
+                        matched.add(c)
+                elif title_classes & {'A', 'C'}:
+                    matched.add(c)
+            return matched
+
         # 检查是否直接命中代码（及其兄弟关联代码）
         if fc in universe_set or fc in family_map:
-            bros = family_map.get(fc, {fc})
-            affected_codes.update(bros)
-            print(f'  [CDC事件命中] 标的代码 {fc} (及同家族关联份额 {bros}) 发布限购相关公告: {title} ({item.get("PUBLISHDATEDesc")})')
+            bros = _filter_bros_by_class(family_map.get(fc, {fc}))
+            if bros:
+                affected_codes.update(bros)
+                print(f'  [CDC事件命中] 标的代码 {fc} (及同家族关联份额 {bros}) 发布限购相关公告: {title} ({item.get("PUBLISHDATEDesc")})')
             continue
 
         # 检查标题中是否包含代码
         for code in universe_set:
             if code in title:
-                bros = family_map.get(code, {code})
-                affected_codes.update(bros)
-                print(f'  [CDC事件命中] 公告标题提及标的代码 {code} (及同家族关联份额 {bros}): {title}')
+                bros = _filter_bros_by_class(family_map.get(code, {code}))
+                if bros:
+                    affected_codes.update(bros)
+                    print(f'  [CDC事件命中] 公告标题提及标的代码 {code} (及同家族关联份额 {bros}): {title}')
 
         # 检查标题中是否包含基金系列核心简称
         for code, bros in family_map.items():
             f_name = fallback_data.get(code, {}).get('name', '')
-            core_name = re.sub(r'[\(（]?\s*(?:人民币)?[ACDEFIacdefi]\s*(?:类|份额)?\s*[\)）]?$', '', f_name).strip()
+            core_name = re.sub(r'[\(（]?\s*(?:人民币)?(?<![A-Za-z])[A-Za-z]\s*(?:类|份额)?\s*[\)）]?$', '', f_name).strip()
             core_name = re.sub(r'[\(（]QDII[\)）]', '', core_name).strip()
             if len(core_name) >= 5 and core_name in title:
-                if not bros.issubset(affected_codes):
-                    affected_codes.update(bros)
-                    print(f'  [CDC事件命中] 公告标题提及基金系列 {core_name} (关联份额 {bros}): {title}')
+                filtered_bros = _filter_bros_by_class(bros)
+                if filtered_bros and not filtered_bros.issubset(affected_codes):
+                    affected_codes.update(filtered_bros)
+                    print(f'  [CDC事件命中] 公告标题提及基金系列 {core_name} (关联份额 {filtered_bros}): {title}')
 
     return affected_codes
 
@@ -771,6 +835,8 @@ def scrape_single_fund_record(code, index_type, fallback_item, cached_item=None,
     base['index_type'] = index_type
 
     page_data = scrape_fund_page(code)
+    if page_data.get('limit_status'):
+        _LAST_PAGE_STATUS[code] = page_data.get('limit_status')
 
     if full_refresh or not cached_item:
         f10_data = scrape_f10_page(code)
@@ -819,6 +885,31 @@ def scrape_single_fund_record(code, index_type, fallback_item, cached_item=None,
     # =========================================================================
     # 通用渠道准入继承与法定公告第一信源权威裁决引擎 (彻底消除任何硬编码代码分支)
     # =========================================================================
+
+    # 实盘正向额度恢复检测：当天天基金实盘页面明确开放了正向数值限额（如 限5元/日），
+    # 而 F10 公告列表仍停留在 1 天以上的旧“暂停申购”公告时，优先采信实盘正向额度，避免陈旧停购公告覆盖新开放额度
+    page_live_lim = page_data.get('daily_limit')
+    page_live_st = page_data.get('limit_status')
+    has_live_positive_quota = (
+        isinstance(page_live_lim, (int, float))
+        and page_live_lim > 0
+        and isinstance(page_live_st, str)
+        and '限' in page_live_st
+    )
+    ann_is_stale_suspend = (
+        _is_announcement_older_than_days(limit_data, days=1)
+        and (
+            limit_data.get('agency_limit_status') == '暂停申购'
+            or limit_data.get('direct_limit_status') == '暂停申购'
+        )
+    )
+    if has_live_positive_quota and ann_is_stale_suspend:
+        if limit_data.get('agency_limit_status') == '暂停申购':
+            limit_data['agency_daily_limit'] = page_live_lim
+            limit_data['agency_limit_status'] = page_live_st
+        if limit_data.get('direct_limit_status') == '暂停申购' and base.get('direct_limit_status') != '未开通直销':
+            limit_data['direct_daily_limit'] = page_live_lim
+            limit_data['direct_limit_status'] = page_live_st
 
     # 1. 直销渠道裁决 (Direct Sales Invariant):
     direct_limit = limit_data.get('direct_daily_limit')
@@ -939,15 +1030,26 @@ def main():
         universe_codes = [c for c, _ in FUND_LIST]
         affected_codes = detect_cdc_affected_funds(feed_items, universe_codes, fallback)
 
-        # 标的池母代码主动巡检兜底（杜绝全市场 Feed 翻页漏网）
+        # 标的池家族代表代码主动巡检兜底（杜绝全市场 Feed 翻页漏网；按 family_id/siblings 分组并严格执行份额/节假日/美元/总规模过滤）
         print("[CDC 增量流] 执行标的池核心公告巡检校验...")
-        unique_check_codes = list({fallback.get(c, {}).get('main_code') or c for c in universe_codes})
+        family_groups = {}
+        universe_set = set(universe_codes)
+        for c in universe_codes:
+            fb_c = fallback.get(c, {})
+            fid = fb_c.get('family_id') or c
+            if fid not in family_groups:
+                sibs = [s for s in (fb_c.get('siblings') or [c]) if s in universe_set]
+                if c not in sibs:
+                    sibs.append(c)
+                family_groups[fid] = sibs
         ann_headers = {**HEADERS, 'Referer': 'https://fundf10.eastmoney.com/'}
-        for u_code in unique_check_codes:
-            if u_code in affected_codes:
+        for fid, sibs in family_groups.items():
+            # 优先选择 A 类作为家族巡检代表代码
+            u_code = next((s for s in sibs if (fallback.get(s, {}).get('share_class') or '').upper() == 'A'), sibs[0])
+            if all(s in affected_codes for s in sibs):
                 continue
             try:
-                u_url = f'http://api.fund.eastmoney.com/f10/JJGG?callback=jQuery&fundcode={u_code}&pageIndex=1&pageSize=3&type=0'
+                u_url = f'http://api.fund.eastmoney.com/f10/JJGG?callback=jQuery&fundcode={u_code}&pageIndex=1&pageSize=5&type=0'
                 u_res = requests.get(u_url, headers=ann_headers, timeout=5)
                 m_u = re.search(r'jQuery\((.*)\)', u_res.text, re.DOTALL)
                 if m_u:
@@ -955,16 +1057,22 @@ def main():
                     for itm in u_data.get('Data', []):
                         t = itm.get('TITLE', '')
                         aid = itm.get('ID')
-                        cached_aid = cached.get(u_code, {}).get('limit_announcement_id')
-                        if is_quota_announcement_title(t):
-                            if aid and aid != cached_aid:
-                                print(f'  [标的池主动巡检发现新公告] 标的代码 {u_code}: {t} (ID: {aid})')
-                                affected_codes.add(u_code)
-                                # 联动兄弟份额
-                                for bro_code in universe_codes:
-                                    if fallback.get(bro_code, {}).get('main_code') == u_code or bro_code == u_code:
-                                        affected_codes.add(bro_code)
-                                break
+                        if _is_excluded_announcement_title(t):
+                            continue
+                        if not is_quota_announcement_title(t):
+                            continue
+                        # 严格隔离其他份额（如 T类）专属公告
+                        t_classes = extract_title_share_classes(t)
+                        if t_classes:
+                            matched_sibs = [s for s in sibs if (fallback.get(s, {}).get('share_class') or '').upper() in t_classes]
+                            if not matched_sibs:
+                                continue
+                        else:
+                            matched_sibs = sibs
+                        if aid and any(aid != cached.get(s, {}).get('limit_announcement_id') for s in matched_sibs):
+                            print(f'  [标的池主动巡检发现新公告] 家族 {fid} ({matched_sibs}): {t} (ID: {aid})')
+                            affected_codes.update(matched_sibs)
+                            break
             except Exception:
                 pass
 
@@ -1028,6 +1136,31 @@ def main():
                 final_results.append(fallback.get(code, {}))
     else:
         final_results = [results_map[code] for code, _ in FUND_LIST if code in results_map]
+
+    # 同家族实盘正向恢复联动：若某基金主份额（如 A/C）已实盘恢复正向额度而 F10 停购公告已过期(>1天)，
+    # 同步更新同家族依赖该同一旧停购公告的兄弟份额（如未开通天天代销的 F 类）直销渠道额度，并保持代销渠道真实状态
+    by_code = {r['code']: r for r in final_results if isinstance(r, dict) and 'code' in r}
+    for r in final_results:
+        if r.get('direct_limit_status') == '暂停申购' and _is_announcement_older_than_days(r, days=1):
+            r_aid = r.get('limit_announcement_id')
+            r_fb = fallback.get(r['code'], {})
+            if r_fb.get('direct_limit_status') == '未开通直销':
+                continue
+            for sib_code in (r.get('siblings') or r_fb.get('siblings') or []):
+                if sib_code == r['code'] or sib_code not in by_code:
+                    continue
+                sib = by_code[sib_code]
+                if (
+                    r_aid and sib.get('limit_announcement_id') == r_aid
+                    and isinstance(sib.get('direct_daily_limit'), (int, float))
+                    and sib.get('direct_daily_limit') > 0
+                ):
+                    r['direct_daily_limit'] = sib['direct_daily_limit']
+                    r['direct_limit_status'] = sib['direct_limit_status']
+                    if _LAST_PAGE_STATUS.get(r['code']) == '未开通代销':
+                        r['limit_status'] = '未开通代销'
+                        r['daily_limit'] = 0
+                    break
 
     # 输出时间戳（强制使用北京时间 UTC+8）
     from datetime import datetime, timezone, timedelta

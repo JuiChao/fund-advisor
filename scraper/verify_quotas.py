@@ -18,11 +18,12 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # 引用同目录爬虫函数
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from scrape import scrape_fund_page, scrape_fee_page, scrape_f10_page, scrape_limit_announcement
+from scrape import scrape_fund_page, scrape_fee_page, scrape_f10_page, scrape_limit_announcement, extract_title_share_classes
 from fsm import FinancialEventFSM
 
 DATA_FALLBACK = os.path.join(os.path.dirname(__file__), '..', 'data', 'funds_fallback.json')
 DATA_PUBLIC = os.path.join(os.path.dirname(__file__), '..', 'public', 'data', 'funds.json')
+DATA_LIMIT_CHANGES = os.path.join(os.path.dirname(__file__), '..', 'public', 'data', 'limit_changes.json')
 
 
 def extract_independent_clause_quotas(content):
@@ -179,7 +180,7 @@ def verify_fund_profile(item):
         issues.append(f"基金代码格式异常: {code}")
 
     sc = item.get('share_class')
-    if sc and sc not in ['A', 'C', 'D', 'E', 'I', 'F', 'H']:
+    if sc and not re.match(r'^[A-Z]$', str(sc)):
         issues.append(f"未知份额类别: {sc}")
 
     it = item.get('index_type')
@@ -356,6 +357,56 @@ def audit_single_fund(c, public_funds):
     }
 
 
+def verify_limit_changes_file(public_funds, changes_path=DATA_LIMIT_CHANGES):
+    """离线校验 public/data/limit_changes.json 的结构合法性、时效性(<=14天)及跨份额(如T类)污染拦截"""
+    issues = []
+    if not os.path.exists(changes_path):
+        return [f"缺失限购变动看板数据文件: {changes_path}"]
+    try:
+        with open(changes_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except Exception as e:
+        return [f"limit_changes.json JSON 解析失败: {e}"]
+
+    if not isinstance(data, dict) or not isinstance(data.get('history'), list):
+        return ["limit_changes.json 结构异常: 缺少 history 列表"]
+
+    from datetime import datetime, timezone, timedelta
+    tz_bj = timezone(timedelta(hours=8))
+    today_str = data.get('today_date') or datetime.now(tz_bj).strftime('%Y-%m-%d')
+    try:
+        today_dt = datetime.strptime(str(today_str)[:10], '%Y-%m-%d').date()
+    except ValueError:
+        today_dt = datetime.now(tz_bj).date()
+
+    for idx, item in enumerate(data['history']):
+        if not isinstance(item, dict):
+            issues.append(f"limit_changes.json history[{idx}] 非对象类型")
+            continue
+        code = item.get('code', '')
+        dt_str = item.get('date') or ''
+        try:
+            item_dt = datetime.strptime(str(dt_str)[:10], '%Y-%m-%d').date()
+            if (today_dt - item_dt).days > 14:
+                issues.append(f"limit_changes.json 存在超 14 天陈旧记录: {code} ({dt_str})")
+        except ValueError:
+            issues.append(f"limit_changes.json 日期格式非法: {code} ({dt_str})")
+
+        # 检查是否遭受跨份额公告污染（例如 T类 公告污染 A/C/I 类）
+        sc = (item.get('share_class') or public_funds.get(code, {}).get('share_class') or '').upper()
+        notice_title = item.get('notice_title') or item.get('announcement_title') or ''
+        fund_ann_title = ''
+        if code in public_funds and public_funds[code].get('limit_announcement_id') == item.get('announcement_id'):
+            fund_ann_title = public_funds[code].get('announcement_title') or ''
+        check_title = notice_title or fund_ann_title
+        if sc and check_title:
+            t_classes = extract_title_share_classes(check_title)
+            if t_classes and sc not in t_classes:
+                issues.append(f"limit_changes.json 存在跨份额污染: {code}({sc}类) 关联了 {sorted(t_classes)}类 专属公告 ({check_title[:40]})")
+
+    return issues
+
+
 def run_cross_verification(sample_codes=None, check_live=True):
     """执行全维度多源跨平台交叉核验"""
     print("=" * 80)
@@ -396,7 +447,7 @@ def run_cross_verification(sample_codes=None, check_live=True):
     # 份额家族共享对称律检验 (Share Family Symmetry Invariant)
     family_map = {}
     for code, item in public_funds.items():
-        base_name = re.sub(r'[ACDEIFH](?:类|份额|端)?.*$', '', item.get('name', ''))
+        base_name = re.sub(r'(?<![A-Za-z])[A-Z](?![A-Za-z])(?:类|份额|端)?.*$', '', item.get('name', ''))
         base_name = re.sub(r'人民币.*$', '', base_name).strip()
         family_map.setdefault(base_name, []).append(item)
 
@@ -407,6 +458,12 @@ def run_cross_verification(sample_codes=None, check_live=True):
                 member_details = [f"{m.get('code')}({m.get('share_class')}):{m.get('quota_sharing')}" for m in members]
                 print(f"  [份额家族共享属性不对称] 家族'{base_name}'内部属性冲突: {', '.join(member_details)}")
                 total_issues += 1
+
+    # 限购变动看板数据离线自检 (limit_changes.json)
+    lc_issues = verify_limit_changes_file(public_funds)
+    for lci in lc_issues:
+        print(f"  [限购看板数据异常] {lci}")
+        total_issues += 1
 
     if total_issues == 0:
         print(f"  --> 全量 {len(codes_to_check)} 只基金的全部基础信息、全体系费率及限额逻辑 100% 审计通过！")

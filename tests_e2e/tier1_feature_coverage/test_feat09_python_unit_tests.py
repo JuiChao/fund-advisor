@@ -27,9 +27,9 @@ class TestPythonUnitTests(unittest.TestCase):
             self.assertIn(name, found_names, f"Test file {name} must exist in tests/")
 
     def test_94_test_cases_discovered(self):
-        """TC 9.2: Verify test loader discovers exactly 94 test cases in tests/."""
+        """TC 9.2: Verify test loader discovers at least 94 baseline test cases in tests/."""
         count = self.suite.countTestCases()
-        self.assertEqual(count, 94, f"Expected 94 unit tests, discovered {count}")
+        self.assertGreaterEqual(count, 94, f"Expected at least 94 unit tests, discovered {count}")
 
     def test_algorithm_test_coverage(self):
         """TC 9.3: Verify test_algorithm.py covers scoring, MPT, and Monte Carlo mathematics."""

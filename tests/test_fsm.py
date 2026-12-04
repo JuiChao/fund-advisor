@@ -150,6 +150,39 @@ class TestFinancialEventFSM(unittest.TestCase):
         self.assertIsNone(res.direct_limit_status)
         self.assertEqual(len(res.clauses), 0)
 
+    def test_t_class_share_isolation(self):
+        """测试 T 类等任意字母份额专属公告严格隔离，绝不污染 A/C/I 类份额"""
+        title = "华泰柏瑞纳斯达克100ETF发起式联接基金(QDII)T类份额开放日常申购及限制大额申购业务公告"
+        content = (
+            "本基金T类基金份额（代码：032048）自2026年12月7日起开放日常申购，"
+            "T类份额暂不开通本公司直销渠道，代销机构单日累计申购上限为5元。"
+        )
+        for sc, code in [('A', '019524'), ('C', '019525'), ('I', '022664')]:
+            res = FinancialEventFSM.parse_announcement(content, title=title, fund_code=code, share_class=sc)
+            self.assertNotEqual(res.direct_limit_status, '未开通直销')
+        res_t = FinancialEventFSM.parse_announcement(content, title=title, fund_code='032048', share_class='T')
+        self.assertEqual(res_t.direct_limit_status, '未开通直销')
+        self.assertEqual(res_t.direct_daily_limit, 0)
+
+    def test_composite_resume_and_restrict_100(self):
+        """测试复合公告（恢复申购 + 限制大额100元），如天弘标普500/纳指100 D类，不得误判为无限额开放"""
+        title = "天弘基金管理有限公司关于天弘标普500发起式证券投资基金(QDII-FOF)恢复申购、定期定额投资业务及限制大额申购、定期定额投资业务的公告"
+        content = """
+        天弘基金管理有限公司关于天弘标普 500 发起式证券投资基金（QDII-FOF）恢复申购、定期定额投资业务及限制大额申购、定期定额投资业务的公告
+        下属分级基金的交易代码 007721 007722 022523
+        该分级基金是否恢复申购（定期定额投资）业务 是 是 是
+        （1）本公司决定自 2026 年 9 月 2 日起恢复办理本基金的申购（含定期定额投资）业务并于同日起限制大额申购（含定期定额投资）业务，
+        即暂停本基金单个基金份额单笔金额 100 元以上（不含 100 元）的申购业务申请，且单个基金账户单日累计申购单个基金份额的金额不得超过 100 元。
+        本基金恢复办理大额申购（含定期定额投资）业务的具体时间，本公司将另行公告。
+        """
+        res = FinancialEventFSM.parse_announcement(
+            content, title=title, fund_code='022523', share_class='D', ann_id='AN202609011828844257'
+        )
+        self.assertEqual(res.direct_limit_status, '限100元/日')
+        self.assertEqual(res.direct_daily_limit, 100)
+        self.assertEqual(res.agency_limit_status, '限100元/日')
+        self.assertEqual(res.agency_daily_limit, 100)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -114,9 +114,9 @@ def find_substitutes(target_fund, all_funds, max_count=3):
         sales = f.get('sales_fee', 0) or 0
         total_fee = round(mgmt + cust + sales, 4)
 
-        # 评分或额度
-        agency_limit = f.get('daily_limit') or 0
-        direct_limit = f.get('direct_daily_limit') or 0
+        # 评分或额度（使用 parse_limit_val 确保无限额“开放申购”不被误算为 0）
+        agency_limit = parse_limit_val(f.get('daily_limit'), agency_st) or 0
+        direct_limit = parse_limit_val(f.get('direct_daily_limit'), direct_st) or 0
         max_quota = max(agency_limit, direct_limit)
 
         candidates.append({
@@ -215,6 +215,33 @@ def diff_fund_limits(old_funds_map, new_funds_list, today_str=None):
         pub_date = new_f.get('announcement_pub_date') or inferred_pub_date or today_str
         ann_url = new_f.get('announcement_url') or (f"https://data.eastmoney.com/notices/detail/{code}/{ann_id}.html" if ann_id else f"https://fundf10.eastmoney.com/jjgg_{code}.html")
         effective_date = new_f.get('effective_date') or old_f.get('effective_date') or pub_date or today_str
+        notice_title = new_f.get('announcement_title') or new_f.get('limit_announcement_title') or ''
+
+        # 当基金实盘从“暂停申购”恢复正向额度（daily_limit > 0 或 direct_daily_limit > 0），
+        # 但 F10 公告列表尚未发布新 PDF（最新公告 ID 超过 7 天前）时，以当日为生效日并链接至公告列表页
+        old_was_paused = (
+            ('暂停' in (old_agency_st or '') or old_agency_limit == 0)
+            and ('暂停' in (old_direct_st or '') or old_direct_limit == 0)
+        )
+        new_has_positive = (
+            (isinstance(new_agency_limit, (int, float)) and new_agency_limit > 0)
+            or (isinstance(new_direct_limit, (int, float)) and new_direct_limit > 0)
+        )
+        is_stale_ann = False
+        if pub_date and today_str:
+            try:
+                d_pub = datetime.strptime(str(pub_date)[:10], '%Y-%m-%d').date()
+                d_today = datetime.strptime(str(today_str)[:10], '%Y-%m-%d').date()
+                if (d_today - d_pub).days > 7:
+                    is_stale_ann = True
+            except ValueError:
+                pass
+        if old_was_paused and new_has_positive and change_type == 'RELAXED' and is_stale_ann:
+            pub_date = today_str
+            effective_date = today_str
+            ann_id = None
+            ann_url = f"https://fundf10.eastmoney.com/jjgg_{code}.html"
+            notice_title = ''
 
         changes.append({
             'date': pub_date,
@@ -244,6 +271,7 @@ def diff_fund_limits(old_funds_map, new_funds_list, today_str=None):
             'summary': summary_text,
             'announcement_id': ann_id,
             'announcement_url': ann_url,
+            'notice_title': notice_title,
             'substitutes': subs
         })
 

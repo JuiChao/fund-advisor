@@ -101,9 +101,13 @@ class FinancialEventFSM:
         if not content and not title:
             return result
 
-        # 1. 标题预处理与状态快速判定
+        # 1. 标题预处理与状态快速判定（严格排除“恢复申购+限制大额”等复合限额公告，避免误判为无限额开放）
         title_clean = re.sub(r'\s+', '', title or '')
-        if '恢复' in title_clean or '取消' in title_clean:
+        has_title_restriction = (
+            any(k in title_clean for k in ['限制大额', '暂停大额', '限制申购', '调整大额', '金额限制'])
+            or ('限额' in title_clean and '取消' not in title_clean)
+        )
+        if ('恢复' in title_clean or '取消' in title_clean) and not has_title_restriction:
             if '代销' in title_clean and '直销' not in title_clean:
                 result.agency_limit_status = '开放申购'
                 result.agency_daily_limit = None
@@ -143,11 +147,8 @@ class FinancialEventFSM:
             cl_codes = re.findall(r'([0-9]{6})', cl)
             cl_code = fund_code if (fund_code and fund_code in cl_codes) else (cl_codes[0] if cl_codes else None)
 
-            # 份额识别（支持多份额）
-            cl_classes = []
-            for sc in ['A', 'C', 'D', 'E', 'I', 'F', 'H']:
-                if f'{sc}类' in cl or f'{sc}份额' in cl or f'{sc}端' in cl:
-                    cl_classes.append(sc)
+            # 份额识别（支持任意 [A-Z] 份额类别，杜绝 T类 等新增份额漏检跨类污染）
+            cl_classes = list(dict.fromkeys(re.findall(r'(?<![A-Za-z])([A-Z])(?:类|份额|端)', cl)))
             cl_class = share_class if (share_class and share_class in cl_classes) else (cl_classes[0] if cl_classes else None)
 
             # 动作识别与槽位提取
@@ -172,17 +173,16 @@ class FinancialEventFSM:
             elif cls.SUSPEND_REGEX.search(cl) and '大额' not in cl:
                 action = 'SUSPEND'
                 quota = 0
-            # (d) 检查是否恢复申购
-            elif cls.RESUME_REGEX.search(cl):
+            # (d) 检查限额（优先于恢复申购，避免“恢复申购并限制大额100元”复合句被误判为无限额开放）
+            elif cls.RESTRICT_REGEX.search(cl) and not ('取消' in cl and any(k in cl for k in ['限额', '上限', '大额', '限制'])):
+                m_res = cls.RESTRICT_REGEX.search(cl)
+                action = 'RESTRICT'
+                val = m_res.group(1) or m_res.group(2) or m_res.group(3)
+                quota = int(float(val.replace(',', '')))
+            # (e) 检查是否恢复申购（排除“恢复大额申购的具体时间另行公告”等预告句及含“限制大额/暂停大额”的复合标题/表头句）
+            elif cls.RESUME_REGEX.search(cl) and '另行公告' not in cl and not any(k in cl for k in ['限制大额', '暂停大额', '限制申购', '金额限制']):
                 action = 'RESUME'
                 quota = None
-            # (e) 检查限额
-            else:
-                m_res = cls.RESTRICT_REGEX.search(cl)
-                if m_res:
-                    action = 'RESTRICT'
-                    val = m_res.group(1) or m_res.group(2) or m_res.group(3)
-                    quota = int(float(val.replace(',', '')))
 
             parsed_clauses.append(FSMClause(
                 text=cl,

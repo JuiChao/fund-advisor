@@ -1377,35 +1377,38 @@ const App = (() => {
         const toggleBtn = document.getElementById('btn-quota-toggle');
         const toggleTxt = document.getElementById('quota-toggle-text');
 
-        if (!data || !data.history || !data.history.length) {
-            if (dateEl) dateEl.textContent = new Date().toISOString().slice(0, 10);
-            if (msgEl) msgEl.textContent = '全市场 60 只美股QDII额度今日平稳运行，无新增限购/收紧变动';
-            if (dotEl) dotEl.className = 'quota-pulse-dot pulse-ok';
-            return;
-        }
+        const getBeijingDateStr = () => {
+            const now = new Date();
+            const bj = new Date(now.getTime() + (8 * 60 + now.getTimezoneOffset()) * 60000);
+            return `${bj.getFullYear()}-${String(bj.getMonth() + 1).padStart(2, '0')}-${String(bj.getDate()).padStart(2, '0')}`;
+        };
 
-        const todayStr = data.today_date || new Date().toISOString().slice(0, 10);
+        const todayStr = (data && data.today_date) || getBeijingDateStr();
         if (dateEl) dateEl.textContent = todayStr;
 
         // 按照用户需求：同一只基金一周内若出现多次变更，仅保留最新一条变更记录（按基金代码去重）
         const seenCodes = new Set();
         const displayHistory = [];
-        for (const h of (data.history || [])) {
-            if (h.code && !seenCodes.has(h.code)) {
+        for (const h of ((data && data.history) || [])) {
+            if (h && h.code && !seenCodes.has(h.code)) {
                 seenCodes.add(h.code);
                 displayHistory.push(h);
             }
         }
 
+        const totalMonitored = (data && data.total_monitored) || 60;
         const todayChanges = displayHistory.filter(h => h.date === todayStr);
         const hasToday = todayChanges.length > 0;
+        const isEmpty = displayHistory.length === 0;
 
         if (dotEl) {
-            dotEl.className = 'quota-pulse-dot ' + (hasToday ? 'pulse-alert' : 'pulse-info');
+            dotEl.className = 'quota-pulse-dot ' + (isEmpty ? 'pulse-ok' : (hasToday ? 'pulse-alert' : 'pulse-info'));
         }
 
         if (msgEl) {
-            if (hasToday) {
+            if (isEmpty) {
+                msgEl.textContent = `全市场 ${totalMonitored} 只美股QDII额度今日平稳运行，无新增限购/收紧变动`;
+            } else if (hasToday) {
                 msgEl.innerHTML = `今日监测到 <strong>${todayChanges.length}</strong> 只标的申购额度变动，建议关注渠道差异与平替！`;
             } else {
                 const latestDate = (displayHistory[0] && displayHistory[0].date) ? displayHistory[0].date : '';
@@ -1415,25 +1418,29 @@ const App = (() => {
 
         // 渲染顶部快速变动胶囊 (最多3条)
         if (tickersEl) {
-            const previewItems = (hasToday ? todayChanges : displayHistory).slice(0, 3);
-            tickersEl.innerHTML = previewItems.map(item => {
-                let badgeClass = 'chip-tightened';
-                let icon = '<span class="brand-pulse-dot err"></span>';
-                if (item.change_type === 'RELAXED') {
-                    badgeClass = 'chip-relaxed';
-                    icon = '<span class="brand-pulse-dot ok"></span>';
-                } else if (item.change_type === 'CHANNEL_DIV') {
-                    badgeClass = 'chip-div';
-                    icon = '<span class="brand-pulse-dot blue"></span>';
-                }
-                const shortName = getStandardFundShortName(item);
-                const effDate = item.effective_date || item.date || '';
-                const dateShort = effDate ? effDate.slice(5) : '';
-                return `<span class="ticker-chip ${badgeClass}" title="${item.name} | ${item.summary || ''} | 生效日期: ${effDate}">${icon} ${dateShort}生效 ${item.code} ${shortName} · ${item.change_type_label || ''}</span>`;
-            }).join('');
+            if (isEmpty) {
+                tickersEl.innerHTML = '';
+            } else {
+                const previewItems = (hasToday ? todayChanges : displayHistory).slice(0, 3);
+                tickersEl.innerHTML = previewItems.map(item => {
+                    let badgeClass = 'chip-tightened';
+                    let icon = '<span class="brand-pulse-dot err"></span>';
+                    if (item.change_type === 'RELAXED') {
+                        badgeClass = 'chip-relaxed';
+                        icon = '<span class="brand-pulse-dot ok"></span>';
+                    } else if (item.change_type === 'CHANNEL_DIV') {
+                        badgeClass = 'chip-div';
+                        icon = '<span class="brand-pulse-dot blue"></span>';
+                    }
+                    const shortName = getStandardFundShortName(item);
+                    const effDate = item.effective_date || item.date || '';
+                    const dateShort = effDate ? effDate.slice(5) : '';
+                    return `<span class="ticker-chip ${badgeClass}" title="${item.name} | ${item.summary || ''} | 生效日期: ${effDate}">${icon} ${dateShort}生效 ${item.code} ${shortName} · ${item.change_type_label || ''}</span>`;
+                }).join('');
+            }
         }
 
-        // 绑定折叠开关
+        // 绑定折叠开关（无论是否有变动记录均绑定，空态下可展开查看清爽空状态提示）
         if (toggleBtn && !toggleBtn._bound) {
             toggleBtn._bound = true;
             toggleBtn.addEventListener('click', () => {
@@ -1456,20 +1463,30 @@ const App = (() => {
             exportBtn.addEventListener('click', () => openQuotaExportSelectModal(exportBtn));
         }
 
-        // 统计指标
+        // 统计指标（确保 recent + stable === total_monitored 严格一致）
         const qRecent = document.getElementById('qstat-recent');
         const qRelaxed = document.getElementById('qstat-relaxed');
         const qTightened = document.getElementById('qstat-tightened');
         const qStable = document.getElementById('qstat-stable');
-        if (qRecent) qRecent.textContent = data.recent_7d_count || displayHistory.length;
+        if (qRecent) qRecent.textContent = displayHistory.length;
         if (qRelaxed) qRelaxed.textContent = displayHistory.filter(h => h.change_type === 'RELAXED').length;
         if (qTightened) qTightened.textContent = displayHistory.filter(h => h.change_type === 'TIGHTENED').length;
-        if (qStable) qStable.textContent = (data.total_monitored || 60) - (todayChanges.length);
+        if (qStable) qStable.textContent = Math.max(0, totalMonitored - displayHistory.length);
+
+        const formatSubLimit = (s) => {
+            const ag = s.limit_status || '';
+            if ((!ag || ag.includes('未开通') || ag.includes('暂停')) && s.direct_daily_limit > 0 && s.direct_limit_status) {
+                return `直销${s.direct_limit_status}`;
+            }
+            return ag || (s.direct_limit_status ? `直销${s.direct_limit_status}` : '—');
+        };
 
         // 渲染全景表格 (#quota-table-tbody)
         const tbody = document.getElementById('quota-table-tbody');
         if (tbody) {
-            tbody.innerHTML = displayHistory.map(item => {
+            tbody.innerHTML = isEmpty
+                ? `<tr><td colspan="5" style="text-align:center;padding:28px 16px;color:var(--txt3);">近 7 日全市场 ${totalMonitored} 只美股 QDII 申购额度平稳运行，暂无新增限购变动公告</td></tr>`
+                : displayHistory.map(item => {
                 let typeBadge = '';
                 if (item.change_type === 'RELAXED') {
                     typeBadge = `<span class="badge-qtype badge-relaxed">${item.change_type_label}</span>`;
@@ -1511,13 +1528,16 @@ const App = (() => {
 
                 const subsCell = item.substitutes && item.substitutes.length ? `
                     <div class="q-subs-wrap">
-                        ${item.substitutes.map(s => `
-                            <button type="button" class="btn-quota-sub" data-code="${s.code}" title="${s.name} | 综合费率 ${(s.total_fee*100).toFixed(2)}% | 代销${s.limit_status}">
+                        ${item.substitutes.map(s => {
+                            const subLimText = formatSubLimit(s);
+                            return `
+                            <button type="button" class="btn-quota-sub" data-code="${s.code}" title="${s.name} | 综合费率 ${(s.total_fee*100).toFixed(2)}% | ${subLimText}">
                                 <span class="q-sub-code">${s.code}</span>
                                 <span class="q-sub-name">${getStandardFundShortName(s)}</span>
-                                <span class="q-sub-limit">${s.limit_status}</span>
+                                <span class="q-sub-limit">${subLimText}</span>
                             </button>
-                        `).join('')}
+                        `;
+                        }).join('')}
                     </div>
                 ` : `<span style="color:var(--txt3);font-size:0.75rem">—</span>`;
 
@@ -1546,7 +1566,9 @@ const App = (() => {
         // 渲染移动端卡片列表 (#quota-card-list)
         const cardContainer = document.getElementById('quota-card-list');
         if (cardContainer) {
-            cardContainer.innerHTML = displayHistory.map(item => {
+            cardContainer.innerHTML = isEmpty
+                ? `<div style="text-align:center;padding:24px 16px;color:var(--txt3);font-size:0.85rem;">近 7 日全市场 ${totalMonitored} 只美股 QDII 申购额度平稳运行，暂无新增限购变动公告</div>`
+                : displayHistory.map(item => {
                 let typeBadge = '';
                 if (item.change_type === 'RELAXED') {
                     typeBadge = `<span class="badge-qtype badge-relaxed">${item.change_type_label}</span>`;
@@ -1562,13 +1584,16 @@ const App = (() => {
                     <div class="qmc-subs">
                         <span class="qmc-subs-lbl">智能平替标的：</span>
                         <div class="qmc-subs-chips">
-                            ${item.substitutes.map(s => `
-                                <button type="button" class="btn-quota-sub" data-code="${s.code}" title="${s.name}">
+                            ${item.substitutes.map(s => {
+                                const subLimText = formatSubLimit(s);
+                                return `
+                                <button type="button" class="btn-quota-sub" data-code="${s.code}" title="${s.name} | ${subLimText}">
                                 <span class="q-sub-code">${s.code}</span>
                                 <span class="q-sub-name">${getStandardFundShortName(s)}</span>
-                                <span class="q-sub-limit">${s.limit_status}</span>
+                                <span class="q-sub-limit">${subLimText}</span>
                             </button>
-                            `).join('')}
+                            `;
+                            }).join('')}
                         </div>
                     </div>
                 ` : '';
@@ -1987,15 +2012,13 @@ const App = (() => {
                 `;
             }).join('');
 
-            // 绑定每项勾选点击
+            // 绑定每项勾选变更（利用原生 <label> 联动 <input type="checkbox">，避免点击行内文字触发二次翻转）
             listEl.querySelectorAll('.rks-item').forEach(item => {
                 const code = item.dataset.code;
                 const checkbox = item.querySelector('.rks-checkbox');
+                if (!checkbox) return;
 
-                item.addEventListener('click', e => {
-                    if (e.target !== checkbox) {
-                        checkbox.checked = !checkbox.checked;
-                    }
+                checkbox.addEventListener('change', () => {
                     if (checkbox.checked) {
                         selectedCodes.add(code);
                         item.classList.add('checked');
@@ -2262,7 +2285,7 @@ const App = (() => {
                                     </div>
                                 </div>
                             </div>
-                            ${item.notice_title ? `<div class="dbp-card-notice">公告：《${item.notice_title}》</div>` : ''}
+                            ${(item.notice_title || item.announcement_title) ? `<div class="dbp-card-notice">公告：《${item.notice_title || item.announcement_title}》</div>` : ''}
                         </div>
                     `;
                 }).join('');
@@ -2509,15 +2532,13 @@ const App = (() => {
                 listEl.innerHTML = rankData.map(renderItem).join('');
             }
 
-            // 绑定每项勾选点击
+            // 绑定每项勾选变更（利用原生 <label> 联动 <input type="checkbox">，避免点击行内文字触发二次翻转）
             listEl.querySelectorAll('.rks-item').forEach(item => {
                 const code = item.dataset.code;
                 const checkbox = item.querySelector('.rks-checkbox');
+                if (!checkbox) return;
 
-                item.addEventListener('click', e => {
-                    if (e.target !== checkbox) {
-                        checkbox.checked = !checkbox.checked;
-                    }
+                checkbox.addEventListener('change', () => {
                     if (checkbox.checked) {
                         selectedCodes.add(code);
                         item.classList.add('checked');
