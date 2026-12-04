@@ -183,6 +183,16 @@ class TestFinancialEventFSM(unittest.TestCase):
         self.assertEqual(res.agency_limit_status, '限100元/日')
         self.assertEqual(res.agency_daily_limit, 100)
 
+    def test_grouped_share_class_clause_extracts_all_classes(self):
+        """组合份额写法（如 A、C类 / A/C类）必须同时识别前置与后置份额，不漏检 A 类"""
+        content = "自2026年12月4日起，本基金A、C类基金份额单日单个基金账户累计申购金额不得超过10元。"
+        res_a = FinancialEventFSM.parse_announcement(content, fund_code='000001', share_class='A')
+        res_c = FinancialEventFSM.parse_announcement(content, fund_code='000002', share_class='C')
+        res_t = FinancialEventFSM.parse_announcement(content, fund_code='000003', share_class='T')
+        self.assertEqual(res_a.agency_daily_limit, 10)
+        self.assertEqual(res_c.agency_daily_limit, 10)
+        self.assertIsNone(res_t.agency_daily_limit)
+
 
 if __name__ == '__main__':
     unittest.main()

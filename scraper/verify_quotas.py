@@ -404,6 +404,18 @@ def verify_limit_changes_file(public_funds, changes_path=DATA_LIMIT_CHANGES):
             if t_classes and sc not in t_classes:
                 issues.append(f"limit_changes.json 存在跨份额污染: {code}({sc}类) 关联了 {sorted(t_classes)}类 专属公告 ({check_title[:40]})")
 
+        # 检查内嵌平替标的额度是否与最新 funds.json 严重背离（防止看板展示已过期的“开放申购”平替）
+        for sub in (item.get('substitutes') or []):
+            sub_code = sub.get('code')
+            if sub_code and sub_code in public_funds:
+                live_sub = public_funds[sub_code]
+                if sub.get('limit_status') != live_sub.get('limit_status') or sub.get('direct_limit_status') != live_sub.get('direct_limit_status'):
+                    issues.append(
+                        f"limit_changes.json {code} 平替标的 {sub_code} 额度过期: "
+                        f"看板({sub.get('limit_status')}/{sub.get('direct_limit_status')}) != "
+                        f"实盘({live_sub.get('limit_status')}/{live_sub.get('direct_limit_status')})"
+                    )
+
     return issues
 
 

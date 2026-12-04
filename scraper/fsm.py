@@ -147,8 +147,12 @@ class FinancialEventFSM:
             cl_codes = re.findall(r'([0-9]{6})', cl)
             cl_code = fund_code if (fund_code and fund_code in cl_codes) else (cl_codes[0] if cl_codes else None)
 
-            # 份额识别（支持任意 [A-Z] 份额类别，杜绝 T类 等新增份额漏检跨类污染）
-            cl_classes = list(dict.fromkeys(re.findall(r'(?<![A-Za-z])([A-Z])(?:类|份额|端)', cl)))
+            # 份额识别（支持任意 [A-Z] 份额及 A、C类 / A/C类 组合写法，杜绝 T类 跨类污染及漏检前置份额）
+            cl_classes = []
+            for grp in re.findall(r'(?<![A-Za-z])([A-Z](?:\s*[、/，,和及与]\s*[A-Z])*)\s*(?:类|份额|端)', cl):
+                for sc in re.findall(r'[A-Z]', grp):
+                    if sc not in cl_classes:
+                        cl_classes.append(sc)
             cl_class = share_class if (share_class and share_class in cl_classes) else (cl_classes[0] if cl_classes else None)
 
             # 动作识别与槽位提取

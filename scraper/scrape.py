@@ -344,10 +344,13 @@ def is_quota_announcement_title(title):
 
 
 def extract_title_share_classes(title):
-    """从公告标题中提取所有明确提及的份额类别字母（支持任意 [A-Z] 份额，如 A类/C类/T类份额/I端），排除 ETF/QDII/LOF 等英文缩写"""
+    """从公告标题中提取所有明确提及的份额类别字母（支持任意 [A-Z] 份额及 A、C类 / A/C类 组合写法），排除 ETF/QDII/LOF 等英文缩写"""
     if not title:
         return set()
-    return set(re.findall(r'(?<![A-Za-z])([A-Z])\s*(?:类|份额|端)', title))
+    classes = set()
+    for grp in re.findall(r'(?<![A-Za-z])([A-Z](?:\s*[、/，,和及与]\s*[A-Z])*)\s*(?:类|份额|端)', title):
+        classes.update(re.findall(r'[A-Z]', grp))
+    return classes
 
 
 def _is_announcement_older_than_days(limit_data, days=1):
@@ -745,14 +748,14 @@ def detect_cdc_affected_funds(feed_items, universe_codes, fallback_data):
         item1 = fallback_data.get(c1, {})
         bros = {c1}
         name1 = item1.get('name', '')
-        base_name1 = re.sub(r'[\(（]?\s*(?:人民币)?[ACDEFIacdefi]\s*(?:类|份额)?\s*[\)）]?$', '', name1).strip()
+        base_name1 = re.sub(r'[\(（]?\s*(?:人民币)?(?<![A-Za-z])[A-Za-z]\s*(?:类|份额)?\s*[\)）]?$', '', name1).strip()
         base_name1 = re.sub(r'[\(（]QDII[\)）]', '', base_name1).replace('联接', '').strip()
         for c2 in universe_codes:
             if c1 == c2:
                 continue
             item2 = fallback_data.get(c2, {})
             name2 = item2.get('name', '')
-            base_name2 = re.sub(r'[\(（]?\s*(?:人民币)?[ACDEFIacdefi]\s*(?:类|份额)?\s*[\)）]?$', '', name2).strip()
+            base_name2 = re.sub(r'[\(（]?\s*(?:人民币)?(?<![A-Za-z])[A-Za-z]\s*(?:类|份额)?\s*[\)）]?$', '', name2).strip()
             base_name2 = re.sub(r'[\(（]QDII[\)）]', '', base_name2).replace('联接', '').strip()
             if item1.get('index_type') == item2.get('index_type') and item1.get('manager_company') == item2.get('manager_company'):
                 if base_name1 in base_name2 or base_name2 in base_name1 or ('纳斯达克100' in name1 and '纳指100' in name2) or ('标普500' in name1 and '标普500' in name2):

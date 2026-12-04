@@ -219,13 +219,15 @@ def diff_fund_limits(old_funds_map, new_funds_list, today_str=None):
 
         # 当基金实盘从“暂停申购”恢复正向额度（daily_limit > 0 或 direct_daily_limit > 0），
         # 但 F10 公告列表尚未发布新 PDF（最新公告 ID 超过 7 天前）时，以当日为生效日并链接至公告列表页
-        old_was_paused = (
-            ('暂停' in (old_agency_st or '') or old_agency_limit == 0)
-            and ('暂停' in (old_direct_st or '') or old_direct_limit == 0)
+        agency_resumed_from_pause = (
+            agency_dir == 'RELAXED'
+            and ('暂停' in (old_agency_st or '') or old_agency_limit == 0)
+            and isinstance(new_agency_limit, (int, float)) and new_agency_limit > 0
         )
-        new_has_positive = (
-            (isinstance(new_agency_limit, (int, float)) and new_agency_limit > 0)
-            or (isinstance(new_direct_limit, (int, float)) and new_direct_limit > 0)
+        direct_resumed_from_pause = (
+            direct_dir == 'RELAXED'
+            and ('暂停' in (old_direct_st or '') or old_direct_limit == 0)
+            and isinstance(new_direct_limit, (int, float)) and new_direct_limit > 0
         )
         is_stale_ann = False
         if pub_date and today_str:
@@ -236,7 +238,7 @@ def diff_fund_limits(old_funds_map, new_funds_list, today_str=None):
                     is_stale_ann = True
             except ValueError:
                 pass
-        if old_was_paused and new_has_positive and change_type == 'RELAXED' and is_stale_ann:
+        if (agency_resumed_from_pause or direct_resumed_from_pause) and change_type == 'RELAXED' and is_stale_ann:
             pub_date = today_str
             effective_date = today_str
             ann_id = None
@@ -347,6 +349,19 @@ def update_limit_changes_file(new_funds, old_funds_path=FUNDS_FILE, changes_path
             seen_codes.add(code)
             deduped_history.append(item)
     updated_history = deduped_history
+
+    # 3. 同步刷新历史记录中的智能平替标的额度及公告标题（避免平替基金自身额度更新后看板仍展示过期状态）
+    new_funds_map = {f['code']: f for f in new_funds if isinstance(f, dict) and 'code' in f}
+    for item in updated_history:
+        code = item.get('code')
+        if code in new_funds_map:
+            refreshed_subs = find_substitutes(new_funds_map[code], new_funds, max_count=3)
+            if refreshed_subs:
+                item['substitutes'] = refreshed_subs
+            if not item.get('notice_title') and item.get('announcement_id'):
+                live_f = new_funds_map[code]
+                if live_f.get('limit_announcement_id') == item.get('announcement_id') and live_f.get('announcement_title'):
+                    item['notice_title'] = live_f['announcement_title']
 
     # 计算统计指标
     today_count = sum(1 for item in updated_history if item.get('date') == today_str)

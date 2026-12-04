@@ -1475,7 +1475,8 @@ const App = (() => {
 
         const formatSubLimit = (s) => {
             const ag = s.limit_status || '';
-            if ((!ag || ag.includes('未开通') || ag.includes('暂停')) && s.direct_daily_limit > 0 && s.direct_limit_status) {
+            const hasPositiveDirect = (s.direct_daily_limit > 0) || (s.direct_limit_status && s.direct_limit_status.includes('开放'));
+            if ((!ag || ag.includes('未开通') || ag.includes('暂停')) && hasPositiveDirect && s.direct_limit_status) {
                 return `直销${s.direct_limit_status}`;
             }
             return ag || (s.direct_limit_status ? `直销${s.direct_limit_status}` : '—');

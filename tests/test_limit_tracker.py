@@ -347,6 +347,103 @@ class TestLimitTracker(unittest.TestCase):
         self.assertEqual(subs[0]['code'], '099999')
         self.assertGreater(subs[0]['max_quota'], subs[1]['max_quota'])
 
+    def test_live_resumption_single_channel_with_unoffered_agency_none_limit(self):
+        """代销未开通(daily_limit=None)且直销由暂停恢复限5元/日，旧公告>7天时仍应记录当日生效并指向公告列表页"""
+        old_map = {
+            '021778': {
+                'code': '021778',
+                'name': '广发纳指100ETF联接(QDII)人民币F',
+                'index_type': '纳斯达克100',
+                'share_class': 'F',
+                'limit_status': '未开通代销',
+                'daily_limit': None,
+                'direct_limit_status': '暂停申购',
+                'direct_daily_limit': 0,
+                'limit_announcement_id': 'AN202611261832048804',
+                'announcement_pub_date': '2026-11-26',
+            }
+        }
+        new_list = [
+            {
+                'code': '021778',
+                'name': '广发纳指100ETF联接(QDII)人民币F',
+                'index_type': '纳斯达克100',
+                'share_class': 'F',
+                'limit_status': '未开通代销',
+                'daily_limit': 0,
+                'direct_limit_status': '限5元/日',
+                'direct_daily_limit': 5,
+                'limit_announcement_id': 'AN202611261832048804',
+                'announcement_pub_date': '2026-11-26',
+            }
+        ]
+        changes = diff_fund_limits(old_map, new_list, today_str='2026-12-04')
+        self.assertEqual(len(changes), 1)
+        ch = changes[0]
+        self.assertEqual(ch['date'], '2026-12-04')
+        self.assertEqual(ch['announcement_url'], 'https://fundf10.eastmoney.com/jjgg_021778.html')
+        self.assertIsNone(ch['announcement_id'])
+
+    def test_update_limit_changes_refreshes_stale_substitutes(self):
+        """update_limit_changes_file 应同步刷新已有历史条目中的平替标的额度，防止展示过期的开放申购状态"""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_f_path = os.path.join(tmpdir, 'funds_old.json')
+            ch_f_path = os.path.join(tmpdir, 'limit_changes.json')
+
+            funds_now = [
+                {
+                    'code': '270042', 'name': '广发纳指A', 'index_type': '纳斯达克100', 'share_class': 'A',
+                    'limit_status': '限5元/日', 'daily_limit': 5,
+                    'direct_limit_status': '限5元/日', 'direct_daily_limit': 5,
+                    'mgmt_fee': 0.008, 'custody_fee': 0.0025, 'sales_fee': 0.0, 'score': 80
+                },
+                {
+                    'code': '022525', 'name': '天弘纳指D', 'index_type': '纳斯达克100', 'share_class': 'D',
+                    'limit_status': '限100元/日', 'daily_limit': 100,
+                    'direct_limit_status': '限100元/日', 'direct_daily_limit': 100,
+                    'mgmt_fee': 0.006, 'custody_fee': 0.002, 'sales_fee': 0.0, 'score': 82
+                },
+                {
+                    'code': '021000', 'name': '南方纳指I', 'index_type': '纳斯达克100', 'share_class': 'I',
+                    'limit_status': '未开通代销', 'daily_limit': 0,
+                    'direct_limit_status': '限200元/日', 'direct_daily_limit': 200,
+                    'mgmt_fee': 0.005, 'custody_fee': 0.0016, 'sales_fee': 0.0, 'score': 85
+                }
+            ]
+            with open(old_f_path, 'w', encoding='utf-8') as f:
+                json.dump(funds_now, f)
+
+            from datetime import datetime, timezone, timedelta
+            today_str = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d')
+            stale_changes = {
+                'last_updated': f'{today_str}T08:00:00',
+                'today_date': today_str,
+                'today_count': 1,
+                'recent_7d_count': 1,
+                'total_monitored': 3,
+                'history': [
+                    {
+                        'date': today_str,
+                        'effective_date': today_str,
+                        'code': '270042',
+                        'name': '广发纳指A',
+                        'change_type': 'RELAXED',
+                        'substitutes': [
+                            {'code': '022525', 'limit_status': '开放申购', 'direct_limit_status': '开放申购', 'max_quota': 999999999.0}
+                        ]
+                    }
+                ]
+            }
+            with open(ch_f_path, 'w', encoding='utf-8') as f:
+                json.dump(stale_changes, f)
+
+            result, _ = update_limit_changes_file(funds_now, old_funds_path=old_f_path, changes_path=ch_f_path)
+            subs = result['history'][0]['substitutes']
+            self.assertEqual(subs[0]['code'], '021000')
+            sub_022525 = next(s for s in subs if s['code'] == '022525')
+            self.assertEqual(sub_022525['limit_status'], '限100元/日')
+            self.assertEqual(sub_022525['daily_limit'], 100)
+
 
 if __name__ == '__main__':
     unittest.main()

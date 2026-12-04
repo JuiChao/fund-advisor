@@ -188,6 +188,26 @@ class TestCDCIncremental(unittest.TestCase):
         self.assertEqual(merged['direct_limit_status'], '限5元/日')
         self.assertEqual(merged['direct_daily_limit'], 5)
 
+    def test_extract_title_share_classes_grouped_and_abbreviations(self):
+        """extract_title_share_classes 支持 A、C类 / A/C类 / A、C、I类，同时排除 ETF/QDII/LOF 缩写"""
+        from scrape import extract_title_share_classes
+        self.assertEqual(
+            extract_title_share_classes('关于某基金A、C类基金份额暂停大额申购的公告'),
+            {'A', 'C'}
+        )
+        self.assertEqual(
+            extract_title_share_classes('关于某基金A/C类份额限制大额申购的公告'),
+            {'A', 'C'}
+        )
+        self.assertEqual(
+            extract_title_share_classes('关于某基金ETF份额及联接基金A、C、I类份额的公告'),
+            {'A', 'C', 'I'}
+        )
+        self.assertEqual(
+            extract_title_share_classes('华泰柏瑞纳斯达克100ETF联接(QDII)T类份额开放申购公告'),
+            {'T'}
+        )
+
 
 if __name__ == '__main__':
     unittest.main()

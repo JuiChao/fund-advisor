@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T08:48:28",
+  "last_updated": "2026-12-04T09:01:46",
   "today_date": "2026-12-04",
   "today_count": 3,
   "recent_7d_count": 5,
@@ -36,19 +36,6 @@
       "notice_title": "",
       "substitutes": [
         {
-          "code": "022525",
-          "name": "天弘纳斯达克100指数发起(QDII)D",
-          "share_class": "D",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.008,
-          "limit_status": "开放申购",
-          "direct_limit_status": "开放申购",
-          "daily_limit": null,
-          "direct_daily_limit": null,
-          "max_quota": 999999999.0,
-          "score": 0
-        },
-        {
           "code": "021000",
           "name": "南方纳斯达克100指数发起(QDII)I",
           "share_class": "I",
@@ -70,6 +57,19 @@
           "limit_status": "限5元/日",
           "direct_limit_status": "限100元/日",
           "daily_limit": 5,
+          "direct_daily_limit": 100,
+          "max_quota": 100.0,
+          "score": 0
+        },
+        {
+          "code": "022525",
+          "name": "天弘纳斯达克100指数发起(QDII)D",
+          "share_class": "D",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.008,
+          "limit_status": "限100元/日",
+          "direct_limit_status": "限100元/日",
+          "daily_limit": 100,
           "direct_daily_limit": 100,
           "max_quota": 100.0,
           "score": 0
@@ -107,19 +107,6 @@
       "notice_title": "",
       "substitutes": [
         {
-          "code": "022525",
-          "name": "天弘纳斯达克100指数发起(QDII)D",
-          "share_class": "D",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.008,
-          "limit_status": "开放申购",
-          "direct_limit_status": "开放申购",
-          "daily_limit": null,
-          "direct_daily_limit": null,
-          "max_quota": 999999999.0,
-          "score": 0
-        },
-        {
           "code": "021000",
           "name": "南方纳斯达克100指数发起(QDII)I",
           "share_class": "I",
@@ -141,6 +128,19 @@
           "limit_status": "限5元/日",
           "direct_limit_status": "限100元/日",
           "daily_limit": 5,
+          "direct_daily_limit": 100,
+          "max_quota": 100.0,
+          "score": 0
+        },
+        {
+          "code": "022525",
+          "name": "天弘纳斯达克100指数发起(QDII)D",
+          "share_class": "D",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.008,
+          "limit_status": "限100元/日",
+          "direct_limit_status": "限100元/日",
+          "daily_limit": 100,
           "direct_daily_limit": 100,
           "max_quota": 100.0,
           "score": 0
@@ -178,19 +178,6 @@
       "notice_title": "",
       "substitutes": [
         {
-          "code": "022525",
-          "name": "天弘纳斯达克100指数发起(QDII)D",
-          "share_class": "D",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.008,
-          "limit_status": "开放申购",
-          "direct_limit_status": "开放申购",
-          "daily_limit": null,
-          "direct_daily_limit": null,
-          "max_quota": 999999999.0,
-          "score": 0
-        },
-        {
           "code": "021000",
           "name": "南方纳斯达克100指数发起(QDII)I",
           "share_class": "I",
@@ -212,6 +199,19 @@
           "limit_status": "限5元/日",
           "direct_limit_status": "限100元/日",
           "daily_limit": 5,
+          "direct_daily_limit": 100,
+          "max_quota": 100.0,
+          "score": 0
+        },
+        {
+          "code": "022525",
+          "name": "天弘纳斯达克100指数发起(QDII)D",
+          "share_class": "D",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.008,
+          "limit_status": "限100元/日",
+          "direct_limit_status": "限100元/日",
+          "daily_limit": 100,
           "direct_daily_limit": 100,
           "max_quota": 100.0,
           "score": 0
@@ -257,7 +257,7 @@
           "direct_limit_status": "限200元/日",
           "daily_limit": 0,
           "direct_daily_limit": 200,
-          "max_quota": 200,
+          "max_quota": 200.0,
           "score": 0
         },
         {
@@ -270,23 +270,24 @@
           "direct_limit_status": "限100元/日",
           "daily_limit": 5,
           "direct_daily_limit": 100,
-          "max_quota": 100,
+          "max_quota": 100.0,
           "score": 0
         },
         {
-          "code": "019442",
-          "name": "万家纳斯达克100指数发起式(QDII)C",
-          "share_class": "C",
+          "code": "022525",
+          "name": "天弘纳斯达克100指数发起(QDII)D",
+          "share_class": "D",
           "index_type": "纳斯达克100",
-          "total_fee": 0.0085,
-          "limit_status": "限5元/日",
+          "total_fee": 0.008,
+          "limit_status": "限100元/日",
           "direct_limit_status": "限100元/日",
-          "daily_limit": 5,
+          "daily_limit": 100,
           "direct_daily_limit": 100,
-          "max_quota": 100,
+          "max_quota": 100.0,
           "score": 0
         }
-      ]
+      ],
+      "notice_title": "关于大成纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)调整大额申购(含定期定额申购)的公告"
     },
     {
       "date": "2026-11-27",
@@ -327,7 +328,7 @@
           "direct_limit_status": "限200元/日",
           "daily_limit": 0,
           "direct_daily_limit": 200,
-          "max_quota": 200,
+          "max_quota": 200.0,
           "score": 0
         },
         {
@@ -340,23 +341,24 @@
           "direct_limit_status": "限100元/日",
           "daily_limit": 5,
           "direct_daily_limit": 100,
-          "max_quota": 100,
+          "max_quota": 100.0,
           "score": 0
         },
         {
-          "code": "019442",
-          "name": "万家纳斯达克100指数发起式(QDII)C",
-          "share_class": "C",
+          "code": "022525",
+          "name": "天弘纳斯达克100指数发起(QDII)D",
+          "share_class": "D",
           "index_type": "纳斯达克100",
-          "total_fee": 0.0085,
-          "limit_status": "限5元/日",
+          "total_fee": 0.008,
+          "limit_status": "限100元/日",
           "direct_limit_status": "限100元/日",
-          "daily_limit": 5,
+          "daily_limit": 100,
           "direct_daily_limit": 100,
-          "max_quota": 100,
+          "max_quota": 100.0,
           "score": 0
         }
-      ]
+      ],
+      "notice_title": "关于大成纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)调整大额申购(含定期定额申购)的公告"
     }
   ]
 }
