@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T13:06:17",
+  "last_updated": "2026-12-04T18:55:26",
   "today_date": "2026-12-04",
   "today_count": 3,
   "recent_7d_count": 5,
@@ -71,7 +71,7 @@
           "direct_limit_status": "未开通直销",
           "daily_limit": 100,
           "direct_daily_limit": 0,
-          "max_quota": 100,
+          "max_quota": 100.0,
           "score": 0
         }
       ]
