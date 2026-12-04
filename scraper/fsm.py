@@ -118,8 +118,10 @@ class FinancialEventFSM:
 
         # 2. 正文清理与分句切分
         text_clean = re.sub(r'<[^>]+>', ' ', content or '')
-        # 将行内软折行替换为空格，避免PDF/表格提取时中句断裂（兼容连续换行\n\n与空白缩进）
-        text_clean = re.sub(r'(?<![。；;！!？?])\s*[\r\n]+\s*(?![0-9一二三四1234][、\.（(])', ' ', text_clean)
+        # 保留冒号后的段落换行，避免“具体措施如下：\n本基金A类...”将导语中全部份额混入首条分份额限额条款
+        text_clean = re.sub(r'(?<![。；;！!？?：:])\s*[\r\n]+\s*(?![0-9一二三四1234][、\.（(])', ' ', text_clean)
+        # 兼容单行文本中“具体措施如下：/调整如下：”引导的分份额条款，防止跨句污染
+        text_clean = re.sub(r'((?:具体)?(?:措施|规则|事项|调整|限制|内容|方案)如下[：:])', r'\1\n', text_clean)
         clauses_raw = cls.CLAUSE_SPLIT_REGEX.split(text_clean)
 
         parsed_clauses: List[FSMClause] = []
@@ -244,21 +246,38 @@ class FinancialEventFSM:
             p2_class_match = None
             p3_general = None
 
+            def _should_replace(existing, candidate):
+                if existing is None:
+                    return True
+                # 具体限额/调整/暂停/未开通动作优先于泛化的“恢复申购”表述（如标题/表头“是否恢复申购=是”+正文限额）
+                if existing.action == 'RESUME' and candidate.action != 'RESUME':
+                    return True
+                return False
+
             for c in parsed_clauses:
                 if c.channel in allowed_channels and c.action:
                     if target_cd and (c.fund_code == target_cd or target_cd in c.fund_codes):
-                        p1_code_match = c
-                        break
+                        if _should_replace(p1_code_match, c):
+                            p1_code_match = c
                     elif target_sc and (c.share_class == target_sc or target_sc in c.share_classes):
-                        if not p2_class_match:
-                            if not c.fund_codes or (target_cd and target_cd in c.fund_codes):
+                        if not c.fund_codes or (target_cd and target_cd in c.fund_codes):
+                            if _should_replace(p2_class_match, c):
                                 p2_class_match = c
                     elif not c.fund_codes and not c.share_classes:
-                        if not p3_general:
+                        if _should_replace(p3_general, c):
                             p3_general = c
 
             match_c = p1_code_match or p2_class_match or p3_general
-            is_explicit = (match_c is p1_code_match) or (match_c is p2_class_match)
+            # 若高优先级仅命中表头/表格的 RESUME，而正文同份额或全局明确规定了数值限额（RESTRICT/ADJUST），
+            # 必须以正文数值限额为准（如标题仅写“恢复申购”，正文第2条规定 A/C 限5元、F 限200元）
+            if match_c and match_c.action == 'RESUME':
+                for fallback_c in (p2_class_match, p3_general):
+                    if fallback_c and fallback_c.action in ('RESTRICT', 'ADJUST'):
+                        match_c = fallback_c
+                        break
+
+            is_channel_specific = bool(match_c and match_c.channel in ('DIRECT', 'AGENCY', 'DIRECT_AND_AGENCY'))
+            is_explicit = is_channel_specific and ((match_c is p1_code_match) or (match_c is p2_class_match))
             return match_c, is_explicit
 
         def resolve_channel_candidate(channels):

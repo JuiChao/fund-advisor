@@ -350,17 +350,30 @@ def update_limit_changes_file(new_funds, old_funds_path=FUNDS_FILE, changes_path
             deduped_history.append(item)
     updated_history = deduped_history
 
-    # 3. 同步刷新历史记录中的智能平替标的额度及公告标题（避免平替基金自身额度更新后看板仍展示过期状态）
+    # 3. 同步刷新历史记录中的智能平替标的额度、补全当日后置入库的正式公告链接与标题
     new_funds_map = {f['code']: f for f in new_funds if isinstance(f, dict) and 'code' in f}
     for item in updated_history:
         code = item.get('code')
         if code in new_funds_map:
-            refreshed_subs = find_substitutes(new_funds_map[code], new_funds, max_count=3)
+            live_f = new_funds_map[code]
+            refreshed_subs = find_substitutes(live_f, new_funds, max_count=3)
             if refreshed_subs:
                 item['substitutes'] = refreshed_subs
-            if not item.get('notice_title') and item.get('announcement_id'):
-                live_f = new_funds_map[code]
-                if live_f.get('limit_announcement_id') == item.get('announcement_id') and live_f.get('announcement_title'):
+            # 若历史记录先前因 F10 延迟入库仅指向公告列表页 (announcement_id=None)，
+            # 且最新抓取已获取到同日正式法定公告，则自动回填直达正式公告链接与标题
+            live_aid = live_f.get('limit_announcement_id')
+            item_date = item.get('effective_date') or item.get('date')
+            live_dates = {live_f.get('effective_date'), live_f.get('announcement_pub_date')}
+            if not item.get('announcement_id') and live_aid and item_date and item_date in live_dates:
+                item['announcement_id'] = live_aid
+                item['announcement_url'] = (
+                    live_f.get('announcement_url')
+                    or f"https://data.eastmoney.com/notices/detail/{code}/{live_aid}.html"
+                )
+                if live_f.get('announcement_title'):
+                    item['notice_title'] = live_f['announcement_title']
+            elif not item.get('notice_title') and item.get('announcement_id'):
+                if live_aid == item.get('announcement_id') and live_f.get('announcement_title'):
                     item['notice_title'] = live_f['announcement_title']
 
     # 计算统计指标

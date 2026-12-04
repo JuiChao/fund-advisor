@@ -551,13 +551,17 @@ def scrape_limit_announcement(code):
                 result['direct_limit_status'] = '暂停申购'
                 return result
 
-        # === 优先匹配恢复申购 / 取消大额申购限制公告（严格排除“恢复申购+限制大额”等复合限额公告） ===
+        # === 优先匹配恢复申购 / 取消大额申购限制公告（严格排除“恢复申购+限制大额”及正文含具体数值限额的复合公告） ===
         has_title_restriction = (
             any(k in target_title for k in ['限制大额', '暂停大额', '限制申购', '调整大额', '金额限制'])
             or ('限额' in target_title and '取消' not in target_title)
         )
+        has_body_restriction = bool(
+            (FinancialEventFSM.ADJUST_REGEX.search(text_norm) or FinancialEventFSM.RESTRICT_REGEX.search(text_norm))
+            and not re.search(r'取消(?:大额)?(?:申购)?(?:限额|上限|限制)', text_norm)
+        )
         is_resumption = (('恢复' in target_title and '申购' in target_title) or
-                         ('取消' in target_title and any(k in target_title for k in ['限额', '上限', '规模', '额度']))) and not has_title_restriction
+                         ('取消' in target_title and any(k in target_title for k in ['限额', '上限', '规模', '额度']))) and not has_title_restriction and not has_body_restriction
         if is_resumption:
             # 确认是否仅适用于代销渠道
             if '代销' in target_title and '直销' not in target_title:

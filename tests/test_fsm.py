@@ -193,6 +193,54 @@ class TestFinancialEventFSM(unittest.TestCase):
         self.assertEqual(res_c.agency_daily_limit, 10)
         self.assertIsNone(res_t.agency_daily_limit)
 
+    def test_gf_nasdaq_resume_title_with_per_class_numeric_caps(self):
+        """测试广发纳指100真实公告 AN202612041832362004：标题仅写恢复申购（无大额字样）、表格是否恢复申购=是，
+        但正文第2条按份额分别规定 A/C 类限额 5.00 元、F 类限额 200.00 元，不得误判为无限额开放或跨份额污染"""
+        title = "关于广发纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)A类、C类及F类人民币份额恢复申购(含转换转入、定期定额和不定额投资)业务的公告"
+        content = """
+        广发基金管理有限公司
+        关于广发纳斯达克 100 交易型开放式指数证券投资基金联接基金（QDII）A 类、
+        C 类及 F 类人民币份额恢复申购（含转换转入、定期定额和不定额投资）业务的公告
+        下属分级基金的交易代码 270042 006479 021778 030959 000055 006480
+        该分级基金是否恢复申购（转换转入、定期定额和不定额投资） 是 是 是 - - -
+        2.其他需要提示的事项
+        为满足投资者的投资需求，广发基金管理有限公司（以下简称“本公司”）
+        决定自 2026 年 12 月4 日起恢复广发纳斯达克 100 交易型开放式指数证券投资基
+        金联接基金（QDII）（以下简称“本基金”）A 类、C 类及 F 类人民币份额的申购（含转换转入、定期定额和不定额投资）业务，并调整投资者单日单个基金账户申购（含定期定额和不定额投资）及转换转入本基金该类基金份额的业务限额，具体措施如下：
+
+        本基金 A 类人民币份额、C 类人民币份额调整投资者单日单个基金账户申购
+        （含定期定额和不定额投资）及转换转入本基金该类份额的业务限额为 5.00 元。
+
+        本基金 F 类人民币份额调整投资者单日单个基金账户申购（含定期定额和不
+        定额投资）及转换转入本基金该类份额的业务限额为 200.00 元，申请确认规则同上。
+
+        不同份额的申请将单独计算限额，并按上述规则进行确认。
+        """
+        res_a = FinancialEventFSM.parse_announcement(
+            content, title=title, fund_code='270042', share_class='A', ann_id='AN202612041832362004'
+        )
+        self.assertEqual(res_a.direct_daily_limit, 5)
+        self.assertEqual(res_a.direct_limit_status, '限5元/日')
+        self.assertEqual(res_a.agency_daily_limit, 5)
+        self.assertEqual(res_a.agency_limit_status, '限5元/日')
+        self.assertEqual(res_a.quota_sharing, 'INDEPENDENT')
+
+        res_c = FinancialEventFSM.parse_announcement(
+            content, title=title, fund_code='006479', share_class='C', ann_id='AN202612041832362004'
+        )
+        self.assertEqual(res_c.direct_daily_limit, 5)
+        self.assertEqual(res_c.direct_limit_status, '限5元/日')
+        self.assertEqual(res_c.agency_daily_limit, 5)
+        self.assertEqual(res_c.agency_limit_status, '限5元/日')
+
+        res_f = FinancialEventFSM.parse_announcement(
+            content, title=title, fund_code='021778', share_class='F', ann_id='AN202612041832362004'
+        )
+        self.assertEqual(res_f.direct_daily_limit, 200)
+        self.assertEqual(res_f.direct_limit_status, '限200元/日')
+        self.assertFalse(res_f.is_agency_explicit)
+        self.assertFalse(res_f.is_direct_explicit)
+
 
 if __name__ == '__main__':
     unittest.main()

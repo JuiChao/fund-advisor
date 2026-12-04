@@ -444,6 +444,60 @@ class TestLimitTracker(unittest.TestCase):
             self.assertEqual(sub_022525['limit_status'], '限100元/日')
             self.assertEqual(sub_022525['daily_limit'], 100)
 
+    def test_update_limit_changes_backfills_official_announcement_url(self):
+        """当日实盘恢复先记录列表页占位链接(announcement_id=None)，后续同日正式公告入库时应自动回填直达链接与标题"""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ch_f_path = os.path.join(tmpdir, 'limit_changes.json')
+            old_f_path = os.path.join(tmpdir, 'funds_old.json')
+
+            from datetime import datetime, timezone, timedelta
+            today_str = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d')
+
+            funds_now = [
+                {
+                    'code': '270042', 'name': '广发纳指A', 'index_type': '纳斯达克100', 'share_class': 'A',
+                    'limit_status': '限5元/日', 'daily_limit': 5,
+                    'direct_limit_status': '限5元/日', 'direct_daily_limit': 5,
+                    'limit_announcement_id': 'AN202612041832362004',
+                    'announcement_pub_date': today_str,
+                    'effective_date': today_str,
+                    'announcement_url': 'https://data.eastmoney.com/notices/detail/270042/AN202612041832362004.html',
+                    'announcement_title': '关于广发纳指100恢复申购业务的公告',
+                    'mgmt_fee': 0.008, 'custody_fee': 0.0025, 'sales_fee': 0.0, 'score': 80
+                }
+            ]
+            with open(old_f_path, 'w', encoding='utf-8') as f:
+                json.dump(funds_now, f)
+
+            placeholder_changes = {
+                'last_updated': f'{today_str}T08:47:00',
+                'today_date': today_str,
+                'today_count': 1,
+                'recent_7d_count': 1,
+                'total_monitored': 1,
+                'history': [
+                    {
+                        'date': today_str,
+                        'effective_date': today_str,
+                        'code': '270042',
+                        'name': '广发纳指A',
+                        'change_type': 'RELAXED',
+                        'announcement_id': None,
+                        'announcement_url': 'https://fundf10.eastmoney.com/jjgg_270042.html',
+                        'notice_title': '',
+                        'substitutes': []
+                    }
+                ]
+            }
+            with open(ch_f_path, 'w', encoding='utf-8') as f:
+                json.dump(placeholder_changes, f)
+
+            result, _ = update_limit_changes_file(funds_now, old_funds_path=old_f_path, changes_path=ch_f_path)
+            entry = result['history'][0]
+            self.assertEqual(entry['announcement_id'], 'AN202612041832362004')
+            self.assertEqual(entry['announcement_url'], 'https://data.eastmoney.com/notices/detail/270042/AN202612041832362004.html')
+            self.assertEqual(entry['notice_title'], '关于广发纳指100恢复申购业务的公告')
+
 
 if __name__ == '__main__':
     unittest.main()
