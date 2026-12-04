@@ -489,14 +489,14 @@ for fund in funds:
         quota_channel_tag_html = '<span class="metric-tag tag-err">全线暂停</span>'
         channel_brief_hint = "双渠道暂停申购，推荐参考下方平替标的"
     elif direct_is_paused and not agency_is_paused:
-        quota_channel_tag_html = '<span class="metric-tag tag-warn">仅代销通畅</span>'
-        channel_brief_hint = "天天基金/支付宝可买，官方直销未开通"
+        quota_channel_tag_html = '<span class="metric-tag tag-warn">仅指定代销</span>' if share_class == 'D' else '<span class="metric-tag tag-warn">仅代销通畅</span>'
+        channel_brief_hint = "仅指定合作代销渠道可买（如京东理财等），官方直销未开通" if share_class == 'D' else "第三方代销渠道可买，官方直销暂未开通或暂停"
     elif agency_is_paused and not direct_is_paused:
         quota_channel_tag_html = '<span class="metric-tag tag-up">直销通畅</span>'
         channel_brief_hint = "代销暂停但官方APP/官网仍开放申购"
     else:
         quota_channel_tag_html = '<span class="metric-tag tag-ok">正常运行</span>'
-        channel_brief_hint = "天天基金/官网双通道额度动态巡检中"
+        channel_brief_hint = "代销与官网直销双通道额度动态巡检中"
 
     if is_all_paused:
         channel_eval = f"<strong>全渠道暂停申购提示</strong>：目前天天基金、支付宝等代销渠道与基金公司官方直销平台均处于暂停申购或未开放状态，表明该基金管理人的外汇额度余量极低或定制份额未开放散户直销。定投投资者建议无需恐慌，可通过下方推荐平替至其他正常开放的同指数基金，以确保定投计划不中断。"
@@ -540,6 +540,11 @@ for fund in funds:
             )
     elif agency_is_paused and not direct_is_paused:
         channel_eval = f"<strong>直销渠道可购说明</strong>：虽然天天基金/支付宝等三方代销渠道已暂停申购，但基金公司官网或官方 APP <strong>直销渠道仍处于可买状态（{direct_status}）</strong>！对于希望持续定投该基金的投资者，强烈建议开通基金公司官方直销账户，即可规避代销渠道暂停的阻碍。"
+    elif direct_is_paused and not agency_is_paused:
+        if share_class == 'D':
+            channel_eval = f"<strong>指定代销渠道专属说明</strong>：该基金 {share_class} 类份额暂未上线基金公司官方直销，仅通过指定合作第三方代销平台（如京东理财等，具体以各代销平台实时展示为准）发售，当前法定单日限额为 <strong>{agency_status}</strong>。"
+        else:
+            channel_eval = f"<strong>代销渠道可购说明</strong>：目前该标的官方直销渠道处于“{direct_status}”状态，第三方代销渠道状态为 <strong>{agency_status}</strong>，建议通过支持的第三方代销平台办理申购或定投。"
     elif "限" in agency_status and direct_daily_limit is not None and daily_limit is not None and daily_limit > 0 and direct_daily_limit > daily_limit:
         multiplier = direct_daily_limit / daily_limit
         channel_eval = f"<strong>直销额度优势</strong>：该标的代销渠道限额为 <strong>{agency_status}</strong>，而官方直销渠道单日限额高达 <strong>{direct_status}</strong>，直销单日额度是代销的 <strong>{multiplier:.1f} 倍</strong>！若您的月度定投预算较高，选择官方直销渠道可大幅提升单次扣款上限。"
@@ -558,6 +563,8 @@ for fund in funds:
         share_eval = "A 类份额无销售服务费，通常在第三方销售平台享受前端申购费 1 折（折后约 0.10%~0.12%）。根据量化数学推导，当计划持有时间 <strong>大于 4.8 个月</strong> 时，A 类份额的综合持有成本显著低于 C 类份额，是长期定投底仓的黄金选择。"
     elif share_class == 'C':
         share_eval = f"C 类份额免收前端申购费，按日计提销售服务费（年化约 {format_pct(sales_fee)}%）。持有满 7 天以上通常免收赎回费。适合 <strong>持有期限小于 4.8 个月</strong> 的波段交易，或在同门 A 类限购无法达成每月定投金额时作为补充拼单通道。"
+    elif direct_status == '未开通直销':
+        share_eval = f"{share_class} 类份额为特定合作代销平台专属定制份额（未上线官方直销），在对应合作代销渠道（如京东理财等）享有专属费率安排或独立申购通道。"
     else:
         share_eval = f"{share_class} 类份额为特定渠道或平台专属定制份额，具有针对特定投资者群体的费率倾斜或直销大额通道优势。"
 
