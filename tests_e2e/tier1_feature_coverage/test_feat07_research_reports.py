@@ -1,4 +1,4 @@
-"""Tier 1 Feature 7: Research Reports (18 Articles) Tests."""
+"""Tier 1 Feature 7: Research Reports (20 Articles) Tests."""
 import json
 import unittest
 from bs4 import BeautifulSoup
@@ -6,7 +6,7 @@ from tests_e2e.e2e_common import ARTICLES_DIR, get_article_files
 
 
 class TestResearchReports(unittest.TestCase):
-    """Verifies catalog completeness, metadata, schemas, and hub navigation for the 18 research reports."""
+    """Verifies catalog completeness, metadata, schemas, and hub navigation for the 20 research reports."""
 
     @classmethod
     def setUpClass(cls):
@@ -15,9 +15,9 @@ class TestResearchReports(unittest.TestCase):
         with open(cls.hub_file, "r", encoding="utf-8") as f:
             cls.hub_soup = BeautifulSoup(f.read(), "html.parser")
 
-    def test_18_articles_exist(self):
-        """TC 7.1: Verify exactly 18 article HTML files exist in public/articles/."""
-        self.assertEqual(len(self.articles), 18, f"Must have exactly 18 research articles, found {len(self.articles)}")
+    def test_20_articles_exist(self):
+        """TC 7.1: Verify exactly 20 article HTML files exist in public/articles/."""
+        self.assertEqual(len(self.articles), 20, f"Must have exactly 20 research articles, found {len(self.articles)}")
         self.assertTrue(self.hub_file.exists(), "public/articles/index.html hub page must exist")
 
     def test_article_metadata_and_json_ld(self):
@@ -56,7 +56,7 @@ class TestResearchReports(unittest.TestCase):
             self.assertIn("JetBrains+Mono", content, f"Article {path.name} must import JetBrains Mono font")
 
     def test_hub_links_cover_all_articles(self):
-        """TC 7.4: Verify public/articles/index.html links to all 18 articles without broken links."""
+        """TC 7.4: Verify public/articles/index.html links to all 20 articles without broken links."""
         hub_links = [a.get("href") for a in self.hub_soup.find_all("a", href=True)]
         for path in self.articles:
             slug = path.stem

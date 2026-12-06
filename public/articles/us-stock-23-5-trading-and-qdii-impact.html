@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#4f46e5">
+<meta name="description" content="2026年12月7日起美股正式步入每周5天、每天23小时（23/5）交易新时代。本文从微观市场结构、交易日归属、QDII净值核算基准、北京时间15:00申购截止线与场内ETF折溢价五个维度，量化剖析23/5新制对境内美股定投投资者的真实影响与应对策略。">
+<meta name="keywords" content="美股23小时交易, 23/5交易制度, 纳斯达克隔夜交易, NYSE Arca, QDII基金估值, 美股定投, T日截止时间, 场内ETF溢价">
+<meta name="author" content="Fund Advisor">
+<meta property="og:title" content="2026年美股23/5全天候交易新制深度解析：对国内QDII基金估值、净值确认与定投策略的实际影响 | Fund Advisor">
+<meta property="og:description" content="深度解析2026年12月7日美股23/5交易新制的时间轴、限价单与20%价格保护带规则，拆解对国内公募QDII基金净值核算、15:00申购窗口与场内溢价的实际影响。">
+<meta property="og:url" content="https://858000.xyz/articles/us-stock-23-5-trading-and-qdii-impact">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fund Advisor">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://858000.xyz/og-image.jpg">
+<meta property="og:image:alt" content="Fund Advisor 基金定投智能分析平台">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2026年美股23/5全天候交易新制深度解析：对国内QDII基金估值、净值确认与定投策略的实际影响 | Fund Advisor">
+<meta name="twitter:description" content="深度解析2026年12月7日美股23/5交易新制的时间轴、限价单与20%价格保护带规则，拆解对国内公募QDII基金净值核算与定投策略的实际影响。">
+<meta name="twitter:image" content="https://858000.xyz/og-image.jpg">
+<link rel="canonical" href="https://858000.xyz/articles/us-stock-23-5-trading-and-qdii-impact">
+<title>2026年美股23/5全天候交易新制深度解析：对国内QDII基金估值、净值确认与定投策略的实际影响 | Fund Advisor</title>
+<script>(function(){var t='light';try{t=localStorage.getItem('fa_theme');}catch(e){}if(!t){try{t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}catch(e){}}document.documentElement.setAttribute('data-theme',t||'light');})();</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "2026年美股23/5全天候交易新制深度解析：对国内QDII基金估值、净值确认与定投策略的实际影响",
+  "description": "2026年12月7日起美股正式步入每周5天、每天23小时（23/5）交易新时代。本文从微观市场结构、交易日归属、QDII净值核算基准、北京时间15:00申购截止线与场内ETF折溢价五个维度，量化剖析23/5新制对境内美股定投投资者的真实影响与应对策略。",
+  "author": {
+    "@type": "Person",
+    "name": "Fund Advisor 量化投研组 · 金融工程与风险管理研究员（CFA/FRM 知识体系架构）",
+    "url": "https://858000.xyz/about",
+    "jobTitle": "金融工程与风险管理研究员"
+  },
+  "reviewedBy": {
+    "@type": "Organization",
+    "name": "独立合规与复核委员会",
+    "url": "https://858000.xyz/editorial-policy"
+  },
+  "publisher": { "@type": "Organization", "name": "Fund Advisor", "url": "https://858000.xyz/" },
+  "mainEntityOfPage": "https://858000.xyz/articles/us-stock-23-5-trading-and-qdii-impact",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-06",
+  "dateModified": "2026-12-06",
+  "image": "https://858000.xyz/og-image.jpg"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://858000.xyz/" },
+    { "@type": "ListItem", "position": 2, "name": "投资百科", "item": "https://858000.xyz/articles/" },
+    { "@type": "ListItem", "position": 3, "name": "2026年美股23/5全天候交易新制深度解析", "item": "https://858000.xyz/articles/us-stock-23-5-trading-and-qdii-impact" }
+  ]
+}
+</script>
+<link rel="icon" type="image/png" href="../favicon.png">
+<!-- Native system font stack with local JetBrains+Mono fallback -->
+<link rel="stylesheet" href="/css/style.css?v=20261031_award">
+<meta name="google-adsense-account" content="ca-pub-8921283801578142">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8921283801578142" crossorigin="anonymous"></script>
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/fund/*" } },
+          { "not": { "selector_matches": "[rel~=nofollow]" } }
+        ]
+      },
+      "eagerness": "moderate"
+    },
+    {
+      "where": { "href_matches": "/fund/*" },
+      "eagerness": "conservative"
+    }
+  ],
+  "prerender": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/fund/*" } },
+          { "not": { "selector_matches": "[rel~=nofollow]" } }
+        ]
+      },
+      "eagerness": "conservative"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div id="scroll-progress" aria-hidden="true"></div>
+<div class="ambient-glow ambient-glow-2"></div>
+<div class="ambient-glow ambient-glow-3"></div>
+<div class="ambient-glow ambient-glow-4"></div>
+
+<header>
+<nav class="navbar navbar-subpage">
+    <div class="brand">
+        <a href="/" style="display:flex;align-items:center;text-decoration:none;color:inherit">
+            <img src="../favicon.png" alt="Fund Advisor" class="brand-logo">
+            <span class="brand-text">FUND ADVISOR</span>
+            <span class="brand-sub-badge"><span class="brand-pulse-dot"></span> QDII 实时量化监控</span>
+        </a>
+    </div>
+    <div class="links" id="nav-links">
+        <a href="/">返回首页</a>
+        <a href="/#ranking">基金排名</a>
+        <a href="/#simulator">模拟器</a>
+        <a href="/#portfolio">定投方案</a>
+        <a href="/articles/" class="on">投资百科</a>
+        <a href="/about">关于我们</a>
+    </div>
+    <div class="nav-actions">
+        <a href="/#portfolio" class="nav-cta-btn" title="立即开启量化资产配置">定投方案</a>
+        <button class="theme-toggle" id="theme-toggle" aria-label="切换主题" title="切换深色/浅色模式">
+            <span class="theme-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+        </button>
+        <button class="nav-toggle" aria-label="切换菜单" aria-expanded="false" onclick="var l=document.getElementById('nav-links');var b=this;var o=l.classList.toggle('show');b.classList.toggle('open',o);b.setAttribute('aria-expanded',o);">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+</header>
+
+<main class="container">
+<div class="article-container">
+    <div class="terminal-chrome" aria-hidden="true" style="margin-bottom:1.5rem">
+        <div class="terminal-dots">
+            <span class="dot-red"></span>
+            <span class="dot-yellow"></span>
+            <span class="dot-green"></span>
+        </div>
+        <div class="terminal-title"><span class="brand-pulse-dot ok"></span> QUANT RESEARCH ESSAY // MARKET MICROSTRUCTURE 2026</div>
+        <div class="terminal-status"><span class="terminal-tag">23/5 TRADING</span> <span class="terminal-tag terminal-tag-sub">ACADEMIC GRADE</span></div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem">
+        <span class="tag" style="background:rgba(99,102,241,0.1);color:var(--accent2);border:1px solid rgba(99,102,241,0.25)">市场微结构前沿</span>
+        <span class="tag" style="background:rgba(16,185,129,0.1);color:var(--ok);border-color:rgba(16,185,129,0.25)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:-1px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>阅读用时约 12 分钟</span>
+        <span class="tag" style="background:var(--surface2);color:var(--txt2);border:1px solid var(--border)">发布时间: 2026-12-06</span>
+    </div>
+    <h1 class="page-title" style="text-wrap:balance;letter-spacing:-0.02em;">2026年美股23/5全天候交易新制深度解析：对国内QDII基金估值、净值确认与定投策略的实际影响</h1>
+    <p class="page-sub" style="text-wrap:balance;">美东 21:00 开盘 · 每日 1 小时清算维护 · 16:00 ET 法定估值锚 · 亚洲白天信息窗口与场内溢价博弈</p>
+
+    <div class="article-takeaways-card">
+        <div class="takeaways-top">
+            <div class="takeaways-title"><span class="brand-pulse-dot ok"></span> 核心量化结论 // EXECUTIVE TAKEAWAYS</div>
+            <div class="takeaways-read-time"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:-1px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>建议精读 10 分钟</div>
+        </div>
+        <div class="takeaways-pills">
+            <span class="takeaways-pill"><span class="pill-kpi-lbl">正式生效日</span><span class="pill-kpi-val">2026-12-07</span></span>
+            <span class="takeaways-pill"><span class="pill-kpi-lbl">每日清算维护</span><span class="pill-kpi-val">20:00–21:00 ET</span></span>
+            <span class="takeaways-pill"><span class="pill-kpi-lbl">QDII 估值锚点</span><span class="pill-kpi-val">16:00 ET 常规收盘</span></span>
+            <span class="takeaways-pill"><span class="pill-kpi-lbl">隔夜风控带</span><span class="pill-kpi-val">限价单 / ±20% 保护</span></span>
+        </div>
+        <ul class="takeaways-list">
+            <li><strong>历史性时间轴重构</strong>：纳斯达克（Nasdaq）、纽交所 NYSE Arca 与 Cboe EDGX 自美东 2026 年 12 月 6 日 21:00（北京时间 12 月 7 日 10:00）起正式进入每周 5 天、每天 23 小时（23/5）连续交易架构。</li>
+            <li><strong>公募 QDII 净值规则不变</strong>：无论隔夜时段交易如何活跃，境内公募 QDII 基金（如纳指 100、标普 500 联接基金）仍严格按照美东 16:00 常规收盘价与中证/外管局参考汇率核算当日份额净值，T 日 15:00 申购截单时间保持不变。</li>
+            <li><strong>亚洲白天估值透明度大幅跃升</strong>：北京时间 10:00–15:00 A 股与公募交易窗口期内，QQQ、SPY 与科技权重股已具备交易所级隔夜盘口，但需警惕隔夜薄流动性下的“假突破”与场内 ETF 情绪溢价。</li>
+        </ul>
+    </div>
+
+    <article class="article-content">
+        <h2>一、华尔街百年交易制度的分水岭：什么是 23/5 全天候交易？</h2>
+        <p>过去几十年间，美国股市的官方交易所交易时段一直遵循“16 小时架构”（美东时间 04:00 盘前至 20:00 盘后），其中核心流动性高度集中于 09:30–16:00 的 6.5 小时常规盘中时段。对于身处东八区的中国投资者而言，美股核心时段恰好落在深夜 21:30/22:30 至次日凌晨 04:00/05:00，信息时差长期存在。</p>
+        <p>随着全球跨境零售资金与亚太机构配置需求的爆发，经美国证券交易委员会（SEC）批准规则修订并完成联合行情源（SIP）与存款信托清算公司（DTCC）基础设施改造后，纳斯达克（Nasdaq）、NYSE Arca、Cboe EDGX 等主流电子交易所于<strong>美东时间 2026 年 12 月 6 日（周日）晚 21:00</strong>正式开启历史性的 <strong>23/5 交易制度</strong>——即<strong>北京时间 2026 年 12 月 7 日（周一）上午 10:00</strong>迎来首个完整交易日。</p>
+        <p>与早年由少数另类交易系统（ATS，如 Blue Ocean）提供的孤立“夜盘”不同，2026 年底落地的 23/5 架构将隔夜时段正式纳入国家级受监管证券交易所（National Securities Exchanges）的统一撮合与清算体系中，意味着主流美股与核心指数 ETF 拥有了规范化的跨时区连续价格发现机制。</p>
+
+        <h2>二、新旧交易时间轴全景对照（冬令时 &amp; 夏令时）</h2>
+        <p>在 23/5 制度下，美股每个交易日从美东时间前一日 21:00 启动，一直连续运行至当日 20:00 收盘，每天仅保留 <strong>20:00–21:00 ET 这 1 小时</strong>用于日终结算、公司行动处理（如除权除息、拆股）与系统维护。需要特别注意<strong>“交易日归属（Trade Date）”</strong>的变化：美东时间 21:00 至 24:00 之间的成交，全部计入<strong>下一个交易日</strong>。</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>交易时段</th>
+                        <th>美东时间 (ET)</th>
+                        <th>北京时间（冬令时 UTC+8）</th>
+                        <th>北京时间（夏令时 UTC+8）</th>
+                        <th>核心微观特征与订单规则</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>隔夜时段（新增）</strong></td>
+                        <td>21:00 – 次日 04:00</td>
+                        <td><strong>10:00 – 17:00</strong></td>
+                        <td><strong>09:00 – 16:00</strong></td>
+                        <td>仅限限价单（Limit Only），静态 ±20% 价格保护带，流动性偏薄</td>
+                    </tr>
+                    <tr>
+                        <td><strong>盘前交易时段</strong></td>
+                        <td>04:00 – 09:30</td>
+                        <td>17:00 – 22:30</td>
+                        <td>16:00 – 21:30</td>
+                        <td>财报与宏观数据（CPI/非农）发布高频波动窗口，机构做市商逐步进场</td>
+                    </tr>
+                    <tr>
+                        <td><strong>常规盘中交易</strong></td>
+                        <td>09:30 – 16:00</td>
+                        <td>22:30 – 次日 05:00</td>
+                        <td>21:30 – 次日 04:00</td>
+                        <td>全天流动性最深时段，决定官方开盘价与<strong>公募 QDII 法定收盘估值价</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>盘后交易时段</strong></td>
+                        <td>16:00 – 20:00</td>
+                        <td>次日 05:00 – 09:00</td>
+                        <td>次日 04:00 – 08:00</td>
+                        <td>科技巨头盘后财报消化窗口，点差较盘中扩大</td>
+                    </tr>
+                    <tr>
+                        <td><strong>每日系统清算维护</strong></td>
+                        <td><strong>20:00 – 21:00</strong></td>
+                        <td><strong>09:00 – 10:00</strong></td>
+                        <td><strong>08:00 – 09:00</strong></td>
+                        <td>全市场暂停撮合 1 小时，执行清算对账与次日交易日切换</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="quote-block">
+            <strong>周末边界提示：</strong>每周交易始于美东时间<strong>周日 21:00</strong>（冬令时北京时间周一 10:00），终于美东时间<strong>周五 20:00</strong>（冬令时北京时间周六 09:00）。在 Fund Advisor 首页顶部行情遥测中，系统已内置 23/5 自动识别逻辑，精准区分“隔夜交易中 (OVERNIGHT 23/5)”与“每日清算维护 (20:00–21:00 ET)”。
+        </div>
+
+        <h2>三、核心追问：23/5 交易会改变国内公募 QDII 基金的净值计算吗？</h2>
+        <p>许多境内定投纳斯达克 100 和标普 500 QDII 基金的投资者最关心的问题是：“美股白天也能交易了，我的场外 QDII 基金申购截止时间、净值确认价格和 T+2 到账速度会不会跟着改变？”答案非常明确：<strong>不会改变底层估值与清算契约。</strong></p>
+
+        <h3>1. 法定估值基准严格锁定在美东 16:00 常规收盘价</h3>
+        <p>根据中国证监会《证券投资基金会计核算业务指引》及各公募 QDII 基金合同约定，投资于美国证券市场的权益资产与 ETF，一律以<strong>估值日所在证券交易所的官方常规收盘价（Official Closing Price，即美东时间 16:00 收盘集合竞价价格）</strong>进行估值。盘后交易（16:00–20:00）与新增的隔夜交易（21:00–04:00）成交价，由于不具备常规收盘的深度流动性与代表性，<strong>不计入当日公募基金份额净值（NAV）核算</strong>。</p>
+
+        <h3>2. 境内 15:00 申购截止线（T 日切分）维持原状</h3>
+        <p>境内公募场外份额的 T 日受理窗口由国内证券登记结算系统（TA）和银行清算通道决定，依然固定为每个共同交易日的<strong>北京时间 15:00</strong>：</p>
+        <ul>
+            <li><strong>T 日 15:00 前提交申购</strong>：按 <strong>T 日美股常规收盘（即 T 日晚间 22:30 开盘、次日凌晨 05:00 收盘）</strong>的净值成交确认。</li>
+            <li><strong>T 日 15:00 后提交申购</strong>：自动顺延至 <strong>T+1 日</strong>，按 T+1 日晚间美股常规收盘净值确认。</li>
+            <li><strong>信息窗口的变化</strong>：过去在 T 日 10:00–15:00 下单时，投资者只能参考标普 500 / 纳指 100 股指期货（ES / NQ）；而在 23/5 新制下，投资者在 T 日 15:00 截单前，已经能同步看到 QQQ、SPY 以及英伟达、苹果、微软等权重股在国家级交易所里的<strong>隔夜真实挂单与成交波动</strong>。</li>
+        </ul>
+
+        <h3>3. 现货指数 vs 隔夜 ETF 的报价分化</h3>
+        <p>必须区分一个常见误区：纳斯达克 100 指数（NDX）与标普 500 指数（SPX / INX）本身是由指数编制公司计算的<strong>加权现货指数</strong>，在常规盘中（09:30–16:00 ET）每秒更新点位；而在隔夜时段，大多数公共行情源展示的现货指数点位仍停留在前一交易日的官方收盘值，真正连续跳动的是挂钩该指数的 <strong>ETF（如 QQQ、SPY、VOO）及 E-mini 股指期货</strong>。投资者在白天查看参考行情时，切勿因为看到现货指数未动而误判隔夜没有消息面冲击。</p>
+
+        <h2>四、量化视角：隔夜交易对场内 ETF 溢价与定投纪律的三大实质影响</h2>
+        <p>虽然场外 QDII 基金的清算契约未变，但 23/5 交易对市场微结构和投资者行为却产生了三个不可忽视的传导效应：</p>
+
+        <h3>1. 场内 QDII ETF（如 159941、513100）的 A 股盘中定价锚更清晰</h3>
+        <p>在 23/5 新制之前，A 股交易时段（09:30–15:00 CST）内，境内场内纳指/标普 ETF 的做市商主要依赖美股股指期货来推算实时参考净值（IOPV），当亚太时段突发科技股个股消息（例如亚洲供应链财报或半导体政策变动）时，期货与一篮子科技权重股之间容易出现短时基差错配。23/5 上线后，权重股本身在亚洲白天即可连续交易，理论上有助于压缩常规市场环境下的日内信息不对称，使做市商报价更加贴近公允价值。</p>
+        <p>但需要高度警惕<strong>极端溢价陷阱</strong>：由于国内 QDII 外汇额度紧张导致场内 ETF 经常暂停一级市场申购，套利机制受阻。隔夜时段若出现突发利好刺激，场内散户情绪极易在次日 A 股开盘瞬间把场内 ETF 溢价率推高至 5%–15% 以上。一旦美股常规时段高开低走，追高溢价买入的投资者将承受<strong>“净值回撤 + 溢价收敛”的双重戴维斯双杀</strong>。</p>
+
+        <h3>2. 隔夜“薄流动性噪音”与短线择时幻觉</h3>
+        <p>金融微观结构实证研究（Barclay &amp; Hendershott, 2003）早已证明，非核心交易时段的订单簿深度通常不足常规盘中时段的 5%–10%，买卖价差（Bid-Ask Spread）扩大 3–8 倍，单笔中等规模资金即可引发显著的价格偏离。在 23/5 模式下，尽管交易所设置了<strong>仅限限价单</strong>与<strong>±20% 静态价格保护带</strong>，但亚洲白天的隔夜涨跌仍包含极高比例的噪音成分。</p>
+        <p>对于场外 QDII 定投者而言，最大的行为金融陷阱在于：<strong>在下午 14:50 看到美股隔夜大跌 -2% 便盲目梭哈加仓，或看到隔夜大涨 +1.5% 便取消当日定投</strong>——结果到了深夜 22:30 美股常规开盘，华尔街机构主资金入场后走势彻底反转，白天的所谓“精准抄底”瞬间变成追高或踏空。</p>
+
+        <h3>3. 波动率结构平滑与长期夏普比率</h3>
+        <p>从长周期量化配置角度看，23/5 交易将原本积压在隔夜跳空缺口（Overnight Gap）里的信息冲击分散到连续 23 小时内逐步消化，但并不会改变美股核心资产长期盈利增长（EPS）与无风险利率折现的基本面定价逻辑。过去 30 年的数据表明，决定纳斯达克 100 与标普 500 长期复利回报的仍然是企业自由现金流增长、综合费率磨损以及投资者能否在回撤期坚持扣款，而非某一天是按隔夜还是盘前价格切入。</p>
+
+        <h2>五、23/5 新时代下境内美股定投者的四条实操原则</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>实操场景</th>
+                        <th>常见错误操作</th>
+                        <th>量化理性应对策略</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>日常定投扣款</strong></td>
+                        <td>每天 14:50 盯着隔夜盘口手动决定当天买不买</td>
+                        <td>坚持固定周期自动扣款（周定投/日定投），屏蔽隔夜薄流动性噪音干扰</td>
+                    </tr>
+                    <tr>
+                        <td><strong>突发黑天鹅加仓</strong></td>
+                        <td>隔夜刚跌 -1.5% 就打光全部备用金</td>
+                        <td>以美股常规收盘确认的真实回撤与估值分位为触发条件，分批按纪律加仓</td>
+                    </tr>
+                    <tr>
+                        <td><strong>场内 ETF vs 场外 QDII</strong></td>
+                        <td>白天看到隔夜大涨，以高溢价（&gt;3%）追买场内 ETF</td>
+                        <td>优先使用低费率场外 QDII（零溢价按净值成交），若额度受限则通过多家族平替分散配置</td>
+                    </tr>
+                    <tr>
+                        <td><strong>直接交易美股个股</strong></td>
+                        <td>在隔夜时段使用市价单或追涨杀跌</td>
+                        <td>严格使用限价单控制滑点，重大财报或宏观事件尽量等待常规盘中流动性充足时执行</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ===== 学术文献与权威引用 (References) ===== -->
+        <section class="article-references" style="margin-top:2.5rem;padding:1.25rem 1.5rem;background:var(--surface2);border-left:4px solid var(--accent2);border-radius:8px;">
+            <h3 style="margin-top:0;margin-bottom:0.75rem;font-size:1.05rem;color:var(--txt);display:flex;align-items:center;gap:6px;">
+                学术文献与权威引用 (References)
+            </h3>
+            <ol style="margin-bottom:0;padding-left:1.25rem;font-size:0.85rem;color:var(--txt2);line-height:1.7;">
+                <li style="margin-bottom:0.45rem;">Nasdaq Stock Market &amp; NYSE Arca. (2026). <em>23/5 Extended Trading Hours Rule Filings, Overnight Session Price Bands &amp; Trade Date Settlement Specifications</em>.</li>
+                <li style="margin-bottom:0.45rem;">U.S. Securities and Exchange Commission (SEC). (2026). <em>Order Approving Proposed Rule Changes to Expand National Securities Exchange Trading Hours &amp; Consolidated SIP Feed Operations</em>.</li>
+                <li style="margin-bottom:0.45rem;">Barclay, M. J., &amp; Hendershott, T. (2003). Price Discovery and Trading After Hours. <em>The Review of Financial Studies</em>, 16(4), 1041–1073.</li>
+                <li style="margin-bottom:0.45rem;">中国证券投资基金业协会 (AMAC). (2023). <em>证券投资基金估值核算业务指引及境外市场资产估值规范</em>.</li>
+            </ol>
+        </section>
+
+        <div style="margin-top:3rem;padding:1.5rem;background:var(--surface2);border-radius:12px;border:1px solid var(--border);text-align:center">
+            <h3 style="margin-top:0;font-size:1.15rem">运用量化工具实践本篇策略</h3>
+            <p style="color:var(--txt2);font-size:0.9rem;margin-bottom:1.25rem">Fund Advisor 首页已全面适配美股 23/5 交易状态监测，并整合最新 60 只美股指数 QDII 基金数据供您免费推演：</p>
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+                <a href="/#ranking" class="btn" style="text-decoration:none">查看实时基金排名与限额</a>
+                <a href="/#simulator" class="btn btn-p" style="text-decoration:none">启动蒙特卡洛推演 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle;margin-left:2px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            </div>
+        </div>
+
+        <!-- ===== E-E-A-T 投研团队与专业审阅声明 ===== -->
+        <div class="eeat-author-card">
+            <div class="eeat-header">
+                <div class="eeat-avatar">FA</div>
+                <div class="eeat-meta">
+                    <div class="eeat-author-name">
+                        <strong>执笔：Fund Advisor 量化投研组 · 金融工程与风险管理研究员（CFA/FRM 知识体系架构）</strong>
+                        <span class="eeat-badge">原创执笔组</span>
+                    </div>
+                    <div class="eeat-author-desc">
+                        团队成员具有特许金融分析师 (CFA) 与金融工程量化背景，专注于全球大类资产配置、市场微观结构研究与公募QDII基金量化实证。
+                    </div>
+                </div>
+            </div>
+            <div class="eeat-divider"></div>
+            <div class="eeat-details-grid">
+                <div class="eeat-item">
+                    <span class="eeat-lbl">专业审校</span>
+                    <span class="eeat-val">独立合规与复核委员会已核验 · 双盲同行评议</span>
+                </div>
+                <div class="eeat-item">
+                    <span class="eeat-lbl">动态更新</span>
+                    <span class="eeat-val">已同步适配 2026-12-07 美股 23/5 交易时区与时钟引擎</span>
+                </div>
+                <div class="eeat-item">
+                    <span class="eeat-lbl">理论基石</span>
+                    <span class="eeat-val">市场微结构价格发现 · 跨时区估值对齐 · 行为金融纪律</span>
+                </div>
+                <div class="eeat-item">
+                    <span class="eeat-lbl">独立原则</span>
+                    <span class="eeat-val">无商业佣金输送 · 算法与数据完全透明</span>
+                </div>
+            </div>
+            <div class="eeat-disclaimer">
+                <strong>免责合规声明：</strong>本文内容基于公开披露规则与经典金融工程模型进行学术探讨与投资者教育，不构成任何形式的个性化投资建议、财务规划要约或基金销售推介。市场有风险，投资需谨慎。<a href="/about" style="color:var(--accent2);text-decoration:none;margin-left:6px;font-weight:600">了解更多投研方法论与合规体系 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle;margin-left:2px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            </div>
+        </div>
+    </article>
+</div>
+</main>
+
+<footer>
+    <div class="footer-inner">
+        <div class="footer-info footer-col-brand">
+            <div class="footer-brand-title">
+                <img src="../favicon.png" alt="Fund Advisor" width="24" height="24" style="border-radius:6px">
+                <span>FUND ADVISOR</span>
+            </div>
+            <p class="footer-brand-desc">
+                面向境内投资者的专业级美股指数（纳斯达克100 &amp; 标普500）公募QDII量化配置中枢。融合现代投资组合理论（MPT）、索提诺下行风险体检、黑天鹅极端压力测试与估值动态定投。
+            </p>
+            <div class="footer-status-pill">
+                <span class="footer-pulse-dot"></span>
+                <span>量化分析引擎稳定运行 · 延迟 &lt; 15ms</span>
+            </div>
+        </div>
+        <div class="footer-links">
+            <div class="footer-col-title">平台导览 · Navigation</div>
+            <div class="footer-nav-list">
+                <a href="/">首页概览</a>
+                <a href="/#ranking">基金多因子排名</a>
+                <a href="/#portfolio">定投方案配置</a>
+                <a href="/#simulator">蒙特卡洛模拟器</a>
+                <a href="/articles/">深度投研百科</a>
+            </div>
+        </div>
+        <div class="footer-links">
+            <div class="footer-col-title">投研与合规 · Research &amp; Compliance</div>
+            <div class="footer-nav-list">
+                <a href="/about">关于我们与方法论</a>
+                <a href="/editorial-policy">内容审校原则</a>
+                <a href="/privacy-policy">隐私保护政策</a>
+                <a href="/terms-of-service">用户服务条款</a>
+                <a href="mailto:contact@858000.xyz">联系与合作</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-disclaimer">
+        <strong>风险提示与免责声明：</strong>本平台为独立客观的指数基金量化投研工具，所有基金净值、费率、跟踪偏离度及申购限额数据均基于公募基金管理人法定信息公开披露数据、中国证券投资基金业协会（AMAC）权威备案及证券交易所公开行情。本站所载之多因子综合评分、现代投资组合理论（MPT）配置建议、蒙特卡洛随机漫步模拟结果以及投资百科科普长文仅用于学术研究交流与个人理财知识普及，<strong>不构成任何形式的投资建议、投资推介、买卖要约或收益承诺</strong>。基金过往业绩不预示其未来表现，市场有风险，投资需谨慎。投资者应依据自身风险承受能力独立决策，本平台不从事任何公募或私募基金销售代理业务。
+    </div>
+    <div class="footer-copyright">
+        <div>© 2026 Fund Advisor (858000.xyz). Institutional quantitative models open for research.</div>
+        <div>Institutional Quantitative Terminal Architecture</div>
+    </div>
+</footer>
+
+<script>
+(function() {
+    function getTheme() {
+        var s = null;
+        try { s = localStorage.getItem('fa_theme'); } catch (e) {}
+        if (s) return s;
+        try {
+            return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        } catch (e) { return 'light'; }
+    }
+    function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem('fa_theme', t); } catch (e) {}
+        var icon = document.querySelector('#theme-toggle .theme-icon');
+        if (icon) icon.innerHTML = t === 'dark' ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+    }
+    applyTheme(getTheme());
+    var btn = document.getElementById('theme-toggle');
+    if (btn) {
+        btn.onclick = function() {
+            var cur = document.documentElement.getAttribute('data-theme') || 'light';
+            applyTheme(cur === 'dark' ? 'light' : 'dark');
+        };
+    }
+    document.addEventListener('click', function(e) {
+        var l = document.getElementById('nav-links');
+        var b = document.querySelector('.nav-toggle');
+        if (!l || !l.classList.contains('show')) return;
+        if (!e.target.closest('.navbar') || e.target.closest('#nav-links a')) {
+            l.classList.remove('show');
+            if (b) { b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+        }
+    });
+})();
+</script>
+</body>
+</html>

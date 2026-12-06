@@ -51,13 +51,14 @@ class TestSEOPipeline(unittest.TestCase):
             self.assertTrue(found, f"Fund page {code} must be listed in sitemap.xml")
 
     def test_robots_txt_and_sitemap_declaration(self):
-        """TC 11.4: Verify public/robots.txt allows indexing and references sitemap.xml."""
+        """TC 11.4: Verify public/robots.txt allows indexing and references sitemap-high-quality.xml exclusively."""
         self.assertTrue(ROBOTS_TXT.exists(), "public/robots.txt must exist")
         with open(ROBOTS_TXT, "r", encoding="utf-8") as f:
             content = f.read()
         self.assertIn("User-agent: *", content, "robots.txt must declare User-agent: *")
         self.assertIn("Allow: /", content, "robots.txt must allow root crawling")
-        self.assertIn("sitemap.xml", content, "robots.txt must link to sitemap.xml")
+        self.assertIn("sitemap-high-quality.xml", content, "robots.txt must link to sitemap-high-quality.xml")
+        self.assertNotIn("https://858000.xyz/sitemap.xml", content, "robots.txt must not declare conflicting sitemap.xml")
 
     def test_canonical_urls_in_fund_pages(self):
         """TC 11.5: Verify canonical links in fund pages match standard URL convention."""

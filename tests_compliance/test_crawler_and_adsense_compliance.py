@@ -38,7 +38,7 @@ class TestCrawlerAndAdSenseCompliance(unittest.TestCase):
             self.assertNotIn('google-adsense-account', content, f"{fpath} must not contain AdSense account meta")
             self.assertIn('<meta name="robots" content="noindex, follow">', content, f"{fpath} must have noindex, follow firewall")
 
-        # Homepage and 18 articles must retain AdSense
+        # Homepage and 20 articles must retain AdSense
         index_path = os.path.join(self.public_dir, 'index.html')
         with open(index_path, 'r', encoding='utf-8') as f:
             idx_content = f.read()
@@ -46,7 +46,7 @@ class TestCrawlerAndAdSenseCompliance(unittest.TestCase):
         self.assertIn('google-adsense-account', idx_content, "index.html must retain AdSense account meta")
 
         article_files = [f for f in glob.glob(os.path.join(self.public_dir, 'articles', '*.html')) if not f.endswith('index.html')]
-        self.assertEqual(len(article_files), 18, "Expected 18 research articles")
+        self.assertEqual(len(article_files), 20, "Expected 20 research articles")
         for fpath in article_files:
             with open(fpath, 'r', encoding='utf-8') as f:
                 art_content = f.read()
@@ -160,7 +160,7 @@ class TestCrawlerAndAdSenseCompliance(unittest.TestCase):
         self.assertIn("async function init() {\n        try {\n            initTheme();", content.replace('\r\n', '\n'))
 
     def test_high_quality_sitemap_compliance(self):
-        """High-quality priority sitemap must exist, be valid XML, contain exactly 24 URLs,
+        """High-quality priority sitemap must exist, be valid XML, contain exactly 26 URLs,
         and have zero /fund/ programmatic URLs.
         """
         import xml.etree.ElementTree as ET
@@ -170,7 +170,7 @@ class TestCrawlerAndAdSenseCompliance(unittest.TestCase):
         root = tree.getroot()
         self.assertIn("urlset", root.tag)
         urls = [loc.text for loc in root.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-        self.assertEqual(len(urls), 24, f"High quality sitemap must contain exactly 24 URLs, found {len(urls)}")
+        self.assertEqual(len(urls), 26, f"High quality sitemap must contain exactly 26 URLs, found {len(urls)}")
         self.assertIn("https://858000.xyz/", urls)
         self.assertIn("https://858000.xyz/articles/", urls)
         self.assertIn("https://858000.xyz/about", urls)
