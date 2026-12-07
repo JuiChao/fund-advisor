@@ -198,6 +198,42 @@ class TestCrawlerAndAdSenseCompliance(unittest.TestCase):
             for kw in forbidden_words:
                 self.assertNotIn(kw, content, f"File {fpath} must not contain '{kw}'")
 
+    def test_exported_posters_include_site_url(self):
+        """Exported bulletin & ranking posters must prominently include 858000.xyz in masthead and footer."""
+        app_js_path = os.path.join(self.public_dir, 'js', 'app.js')
+        with open(app_js_path, 'r', encoding='utf-8') as f:
+            app_js = f.read()
+
+        bulletin_start = app_js.index('async function exportQuotaBulletinPoster(')
+        bulletin_end = app_js.index('function openRankExportSelectModal(')
+        bulletin_slice = app_js[bulletin_start:bulletin_end]
+
+        self.assertIn('dbp-masthead', bulletin_slice, "Bulletin poster must render top masthead")
+        self.assertIn('dbp-domain-pill', bulletin_slice, "Bulletin poster masthead must include domain pill")
+        self.assertIn('dbp-url-pill', bulletin_slice, "Bulletin poster footer must include URL pill")
+        self.assertGreaterEqual(bulletin_slice.count('858000.xyz'), 2,
+                                "Bulletin poster must include 858000.xyz in both top masthead and bottom URL card")
+
+        rank_start = app_js.index('async function exportRankTablePoster(')
+        rank_end = app_js.index('function renderRankCards(')
+        rank_slice = app_js[rank_start:rank_end]
+
+        self.assertIn('rkp-masthead', rank_slice, "Rank poster must render top masthead")
+        self.assertIn('rkp-domain-pill', rank_slice, "Rank poster masthead must include domain pill")
+        self.assertIn('rkp-url-pill', rank_slice, "Rank poster footer must include URL pill")
+        self.assertGreaterEqual(rank_slice.count('858000.xyz'), 2,
+                                "Rank poster must include 858000.xyz in both top masthead and bottom URL card")
+
+        css_path = os.path.join(self.public_dir, 'css', 'style.css')
+        with open(css_path, 'r', encoding='utf-8') as f:
+            css = f.read()
+
+        for selector in ('.dbp-masthead', '.dbp-url-card', '.dbp-url-pill',
+                         '.rkp-masthead', '.rkp-url-card', '.rkp-url-pill',
+                         '.douyin-poster-export.theme-light .dbp-url-card',
+                         '.rank-poster-export.theme-light .rkp-url-card'):
+            self.assertIn(selector, css, f"style.css missing redesigned poster selector {selector}")
+
 
 if __name__ == '__main__':
     unittest.main()

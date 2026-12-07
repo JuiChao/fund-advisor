@@ -2173,6 +2173,290 @@ const App = (() => {
         document.addEventListener('keydown', escHandler);
     }
 
+    // ===== 离屏导出海报共享品牌标识 SVG（显式描边/填充，保障 html2canvas 零外部资源高保真渲染） =====
+    function getPosterBrandMarkSvg(size = 24) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;flex-shrink:0"><rect width="24" height="24" rx="6" fill="#4f46e5"/><rect x="5" y="13" width="3" height="6" rx="1" fill="#ffffff"/><rect x="10.5" y="9" width="3" height="10" rx="1" fill="#ffffff"/><rect x="16" y="5" width="3" height="14" rx="1" fill="#34d399"/></svg>`;
+    }
+
+    // ===== 离屏海报增强样式（同步注入防止 CDN 长期 immutable CSS 缓存导致旧布局异常） =====
+    function getPosterV2OverrideCss() {
+        return `
+            .douyin-poster-export .dbp-masthead,
+            .rank-poster-export .rkp-masthead {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                padding-bottom: 14px;
+                margin-bottom: 18px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .douyin-poster-export .dbp-masthead-left,
+            .rank-poster-export .rkp-masthead-left {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                min-width: 0;
+            }
+            .douyin-poster-export .dbp-masthead-brand,
+            .rank-poster-export .rkp-masthead-brand {
+                font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+                font-size: 13.5px;
+                font-weight: 800;
+                letter-spacing: 0.06em;
+                color: #f8fafc;
+            }
+            .douyin-poster-export .dbp-masthead-sep,
+            .rank-poster-export .rkp-masthead-sep {
+                color: #475569;
+                font-weight: 700;
+            }
+            .douyin-poster-export .dbp-masthead-label,
+            .rank-poster-export .rkp-masthead-label {
+                font-size: 13px;
+                font-weight: 700;
+                color: #c7d2fe;
+            }
+            .douyin-poster-export .dbp-masthead-right,
+            .rank-poster-export .rkp-masthead-right {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-shrink: 0;
+            }
+            .douyin-poster-export .dbp-domain-pill,
+            .rank-poster-export .rkp-domain-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 11px;
+                border-radius: 6px;
+                background: rgba(99, 102, 241, 0.22);
+                border: 1px solid rgba(129, 140, 248, 0.45);
+                font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+                font-size: 12.5px;
+                font-weight: 800;
+                color: #e0e7ff;
+                letter-spacing: 0.02em;
+            }
+            .douyin-poster-export .dbp-domain-dot,
+            .rank-poster-export .rkp-domain-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #34d399;
+                display: inline-block;
+            }
+            .douyin-poster-export .dbp-tag-date,
+            .rank-poster-export .rkp-tag-date {
+                background: rgba(255, 255, 255, 0.07);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                padding: 4px 10px;
+                border-radius: 6px;
+                color: #cbd5e1;
+                font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+                font-size: 12px;
+                font-weight: 700;
+            }
+            .douyin-poster-export .dbp-val-after.suspended {
+                color: #f87171;
+            }
+            .douyin-poster-export .dbp-share-badge.badge-t {
+                background: rgba(245, 158, 11, 0.22);
+                color: #fde68a;
+                border: 1px solid rgba(245, 158, 11, 0.45);
+            }
+            .douyin-poster-export .dbp-footer,
+            .rank-poster-export .rkp-footer {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                padding-top: 18px;
+                margin-top: 14px;
+            }
+            .douyin-poster-export .dbp-url-card,
+            .rank-poster-export .rkp-url-card {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 16px;
+                padding: 14px 18px;
+                border-radius: 10px;
+                background: rgba(99, 102, 241, 0.11);
+                border: 1px solid rgba(129, 140, 248, 0.32);
+            }
+            .douyin-poster-export .dbp-footer-brand,
+            .rank-poster-export .rkp-footer-brand {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+            .douyin-poster-export .dbp-brand-row,
+            .rank-poster-export .rkp-brand-row {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .douyin-poster-export .dbp-brand-name,
+            .rank-poster-export .rkp-brand-name {
+                font-size: 17px;
+                font-weight: 800;
+                color: #ffffff;
+                letter-spacing: -0.01em;
+            }
+            .douyin-poster-export .dbp-brand-badge,
+            .rank-poster-export .rkp-brand-badge {
+                font-size: 10.5px;
+                font-weight: 700;
+                color: #c7d2fe;
+                background: rgba(99, 102, 241, 0.22);
+                border: 1px solid rgba(129, 140, 248, 0.35);
+                padding: 2px 7px;
+                border-radius: 4px;
+            }
+            .douyin-poster-export .dbp-brand-tag,
+            .rank-poster-export .rkp-brand-tag {
+                font-size: 12px;
+                color: #94a3b8;
+            }
+            .douyin-poster-export .dbp-url-box,
+            .rank-poster-export .rkp-url-box {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 5px;
+                flex-shrink: 0;
+            }
+            .douyin-poster-export .dbp-url-hint,
+            .rank-poster-export .rkp-url-hint {
+                font-size: 11px;
+                font-weight: 600;
+                color: #94a3b8;
+                letter-spacing: 0.02em;
+            }
+            .douyin-poster-export .dbp-url-pill,
+            .rank-poster-export .rkp-url-pill {
+                display: inline-flex;
+                align-items: baseline;
+                padding: 7px 16px;
+                border-radius: 8px;
+                background: #4f46e5;
+                border: 1px solid #818cf8;
+                font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+                line-height: 1.2;
+                box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+            }
+            .douyin-poster-export .dbp-url-proto,
+            .rank-poster-export .rkp-url-proto {
+                font-size: 13px;
+                font-weight: 600;
+                color: #c7d2fe;
+            }
+            .douyin-poster-export .dbp-url-host,
+            .rank-poster-export .rkp-url-host {
+                font-size: 19px;
+                font-weight: 900;
+                color: #ffffff;
+                letter-spacing: 0.02em;
+            }
+            .douyin-poster-export .dbp-disclaimer-row,
+            .rank-poster-export .rkp-disclaimer-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                font-size: 11px;
+                color: #64748b;
+                padding: 0 2px;
+            }
+            .douyin-poster-export.theme-light .dbp-masthead,
+            .rank-poster-export.theme-light .rkp-masthead {
+                border-bottom-color: #e2e8f0;
+            }
+            .douyin-poster-export.theme-light .dbp-masthead-brand,
+            .rank-poster-export.theme-light .rkp-masthead-brand {
+                color: #0f172a;
+            }
+            .douyin-poster-export.theme-light .dbp-masthead-sep,
+            .rank-poster-export.theme-light .rkp-masthead-sep {
+                color: #cbd5e1;
+            }
+            .douyin-poster-export.theme-light .dbp-masthead-label,
+            .rank-poster-export.theme-light .rkp-masthead-label {
+                color: #4338ca;
+            }
+            .douyin-poster-export.theme-light .dbp-domain-pill,
+            .rank-poster-export.theme-light .rkp-domain-pill {
+                background: #eef2ff;
+                border-color: #c7d2fe;
+                color: #3730a3;
+            }
+            .douyin-poster-export.theme-light .dbp-domain-dot,
+            .rank-poster-export.theme-light .rkp-domain-dot {
+                background: #10b981;
+            }
+            .douyin-poster-export.theme-light .dbp-tag-date,
+            .rank-poster-export.theme-light .rkp-tag-date {
+                background: #f1f5f9;
+                border-color: #cbd5e1;
+                color: #334155;
+            }
+            .douyin-poster-export.theme-light .dbp-share-badge.badge-t {
+                background: #fffbeb;
+                color: #b45309;
+                border-color: #fde68a;
+            }
+            .douyin-poster-export.theme-light .dbp-footer,
+            .rank-poster-export.theme-light .rkp-footer {
+                border-top-color: #e2e8f0;
+            }
+            .douyin-poster-export.theme-light .dbp-url-card,
+            .rank-poster-export.theme-light .rkp-url-card {
+                background: #ffffff;
+                border-color: #c7d2fe;
+                box-shadow: 0 4px 16px rgba(79, 70, 229, 0.08);
+            }
+            .douyin-poster-export.theme-light .dbp-brand-name,
+            .rank-poster-export.theme-light .rkp-brand-name {
+                color: #0f172a;
+            }
+            .douyin-poster-export.theme-light .dbp-brand-badge,
+            .rank-poster-export.theme-light .rkp-brand-badge {
+                color: #4338ca;
+                background: #eef2ff;
+                border-color: #c7d2fe;
+            }
+            .douyin-poster-export.theme-light .dbp-brand-tag,
+            .rank-poster-export.theme-light .rkp-brand-tag {
+                color: #475569;
+            }
+            .douyin-poster-export.theme-light .dbp-url-hint,
+            .rank-poster-export.theme-light .rkp-url-hint {
+                color: #64748b;
+            }
+            .douyin-poster-export.theme-light .dbp-url-pill,
+            .rank-poster-export.theme-light .rkp-url-pill {
+                background: #eef2ff;
+                border-color: #a5b4fc;
+                box-shadow: none;
+            }
+            .douyin-poster-export.theme-light .dbp-url-proto,
+            .rank-poster-export.theme-light .rkp-url-proto {
+                color: #6366f1;
+            }
+            .douyin-poster-export.theme-light .dbp-url-host,
+            .rank-poster-export.theme-light .rkp-url-host {
+                color: #312e81;
+            }
+            .douyin-poster-export.theme-light .dbp-disclaimer-row,
+            .rank-poster-export.theme-light .rkp-disclaimer-row {
+                color: #64748b;
+            }
+        `;
+    }
+
     // ===== 导出适合社交发布的 3:4 公告看板图片 (按勾选标的渲染，剥离平替推荐与网页交互控件) =====
     async function exportQuotaBulletinPoster(selectedItems, triggerBtn, exportTheme = currentExportTheme) {
         currentExportTheme = exportTheme;
@@ -2273,7 +2557,7 @@ const App = (() => {
                                     <span class="dbp-ch-lbl">代销渠道</span>
                                     <div class="dbp-flow">
                                         <span class="dbp-val-before">${item.agency?.before_status || '未知'}</span>
-                                        <span class="dbp-flow-arr"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle;margin-left:2px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                                        <span class="dbp-flow-arr"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${isLight ? '#94a3b8' : '#64748b'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle;margin-left:2px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
                                         <span class="dbp-val-after ${agencyDir}">${item.agency?.after_status || '未知'}</span>
                                     </div>
                                 </div>
@@ -2281,7 +2565,7 @@ const App = (() => {
                                     <span class="dbp-ch-lbl">直销渠道</span>
                                     <div class="dbp-flow">
                                         <span class="dbp-val-before">${item.direct?.before_status || '未知'}</span>
-                                        <span class="dbp-flow-arr"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle;margin-left:2px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                                        <span class="dbp-flow-arr"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${isLight ? '#94a3b8' : '#64748b'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle;margin-left:2px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
                                         <span class="dbp-val-after ${directDir}">${item.direct?.after_status || '未知'}</span>
                                     </div>
                                 </div>
@@ -2293,15 +2577,23 @@ const App = (() => {
             }
 
             posterWrap.innerHTML = `
+                <style>${getPosterV2OverrideCss()}</style>
                 <div class="douyin-poster-export ${isLight ? 'theme-light' : ''}" id="dbp-render-target">
                     <div class="dbp-header">
-                        <div class="dbp-top-tag">
-                            
-                            <span>美股 QDII 额度动态监控速报</span>
-                            <span class="dbp-tag-date">${todayStr}</span>
+                        <div class="dbp-masthead">
+                            <div class="dbp-masthead-left">
+                                ${getPosterBrandMarkSvg(26)}
+                                <span class="dbp-masthead-brand">FUND ADVISOR</span>
+                                <span class="dbp-masthead-sep">·</span>
+                                <span class="dbp-masthead-label">每日限购风向标</span>
+                            </div>
+                            <div class="dbp-masthead-right">
+                                <span class="dbp-domain-pill"><span class="dbp-domain-dot"></span>858000.xyz</span>
+                                <span class="dbp-tag-date">${todayStr}</span>
+                            </div>
                         </div>
                         <h1 class="dbp-title">QDII 基金限购变动看板</h1>
-                        <p class="dbp-sub">每日自动巡检全市场60只QDII基金 · 代销与直销申购额度异动追踪</p>
+                        <p class="dbp-sub">每日自动巡检全市场 60 只纳指 100 &amp; 标普 500 QDII · 代销与直销双渠道申购额度异动追踪</p>
                         
                         <div class="dbp-stats-bar">
                             <div class="dbp-stat-chip chip-tightened">
@@ -2327,13 +2619,23 @@ const App = (() => {
                     </div>
 
                     <div class="dbp-footer">
-                        <div class="dbp-footer-brand">
-                            <span class="dbp-brand-name">Fund Advisor</span>
-                            <span class="dbp-brand-tag">美股指数基金智能投资分析器</span>
+                        <div class="dbp-url-card">
+                            <div class="dbp-footer-brand">
+                                <div class="dbp-brand-row">
+                                    ${getPosterBrandMarkSvg(22)}
+                                    <span class="dbp-brand-name">Fund Advisor</span>
+                                    <span class="dbp-brand-badge">美股 QDII 量化分析</span>
+                                </div>
+                                <span class="dbp-brand-tag">查 60 只纳指/标普每日限额 · 同指数平替 · 费率与定投测算</span>
+                            </div>
+                            <div class="dbp-url-box">
+                                <span class="dbp-url-hint">浏览器直达 · 免费免登录</span>
+                                <div class="dbp-url-pill"><span class="dbp-url-proto">https://</span><span class="dbp-url-host">858000.xyz</span></div>
+                            </div>
                         </div>
-                        <div class="dbp-footer-meta">
-                            <p>数据源自基金管理人公开公告 · 每日自动更新</p>
-                            <p>本文不构成任何投资建议与销售要约 · 投资需谨慎</p>
+                        <div class="dbp-disclaimer-row">
+                            <span>数据源自基金管理人公开公告 · 每日自动更新</span>
+                            <span>仅供客观数据参考，不构成投资建议与销售要约</span>
                         </div>
                     </div>
                 </div>
@@ -2972,12 +3274,20 @@ const App = (() => {
             }
 
             posterWrap.innerHTML = `
+                <style>${getPosterV2OverrideCss()}</style>
                 <div class="rank-poster-export ${isLight ? 'theme-light' : ''}" id="rkp-render-target">
                     <div class="rkp-header">
-                        <div class="rkp-top-tag">
-                            
-                            <span>美股 QDII 基金量化投研评分榜</span>
-                            <span class="rkp-tag-date">${todayStr}</span>
+                        <div class="rkp-masthead">
+                            <div class="rkp-masthead-left">
+                                ${getPosterBrandMarkSvg(26)}
+                                <span class="rkp-masthead-brand">FUND ADVISOR</span>
+                                <span class="rkp-masthead-sep">·</span>
+                                <span class="rkp-masthead-label">美股 QDII 量化评分榜</span>
+                            </div>
+                            <div class="rkp-masthead-right">
+                                <span class="rkp-domain-pill"><span class="rkp-domain-dot"></span>858000.xyz</span>
+                                <span class="rkp-tag-date">${todayStr}</span>
+                            </div>
                         </div>
                         <h1 class="rkp-title">${titleText}</h1>
                         <p class="rkp-sub">多因子量化评分模型：综合费率 (35%) · 跟踪误差 (20%) · 基金规模 (15%) · 近3年收益 (15%) · 晨星评级 (10%) · 申购费率 (5%)</p>
@@ -3020,13 +3330,23 @@ const App = (() => {
                     </div>
 
                     <div class="rkp-footer">
-                        <div class="rkp-footer-brand">
-                            <span class="rkp-brand-name">Fund Advisor</span>
-                            <span class="rkp-brand-tag">美股指数基金智能投资分析器 · 量化评分体系</span>
+                        <div class="rkp-url-card">
+                            <div class="rkp-footer-brand">
+                                <div class="rkp-brand-row">
+                                    ${getPosterBrandMarkSvg(22)}
+                                    <span class="rkp-brand-name">Fund Advisor</span>
+                                    <span class="rkp-brand-badge">量化评分体系</span>
+                                </div>
+                                <span class="rkp-brand-tag">查 60 只纳指/标普实时评分、双渠道限额、跟踪误差与蒙特卡洛定投模拟</span>
+                            </div>
+                            <div class="rkp-url-box">
+                                <span class="rkp-url-hint">浏览器直达 · 免费免登录</span>
+                                <div class="rkp-url-pill"><span class="rkp-url-proto">https://</span><span class="rkp-url-host">858000.xyz</span></div>
+                            </div>
                         </div>
-                        <div class="dbp-footer-meta">
-                            <p>数据每日自动巡检更新 · 评分模型仅作客观量化参考</p>
-                            <p>本文不构成任何投资建议与销售要约 · 基金有风险，投资需谨慎</p>
+                        <div class="rkp-disclaimer-row">
+                            <span>数据每日自动巡检更新 · 评分模型仅作客观量化参考</span>
+                            <span>仅供客观数据参考，不构成投资建议与销售要约 · 基金有风险，投资需谨慎</span>
                         </div>
                     </div>
                 </div>
