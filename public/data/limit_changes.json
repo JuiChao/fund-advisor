@@ -1,10 +1,81 @@
 {
-  "last_updated": "2026-12-11T19:22:29",
-  "today_date": "2026-12-11",
-  "today_count": 2,
-  "recent_7d_count": 5,
+  "last_updated": "2026-12-12T04:39:15",
+  "today_date": "2026-12-12",
+  "today_count": 1,
+  "recent_7d_count": 3,
   "total_monitored": 60,
   "history": [
+    {
+      "date": "2026-12-12",
+      "effective_date": "2026-12-12",
+      "announcement_pub_date": "2026-12-12",
+      "timestamp": "2026-12-12T04:39:15",
+      "code": "160213",
+      "name": "国泰纳斯达克100指数",
+      "index_type": "纳斯达克100",
+      "share_class": "A",
+      "change_type": "RELAXED",
+      "change_type_label": "额度放宽 / 恢复申购",
+      "agency": {
+        "before_status": "暂停申购",
+        "after_status": "限10元/日",
+        "before_limit": 0,
+        "after_limit": 10,
+        "direction": "RELAXED"
+      },
+      "direct": {
+        "before_status": "暂停申购",
+        "after_status": "限10元/日",
+        "before_limit": 0,
+        "after_limit": 10,
+        "direction": "RELAXED"
+      },
+      "summary": "代销: 暂停申购 ➔ 限10元/日；直销: 暂停申购 ➔ 限10元/日",
+      "announcement_id": null,
+      "announcement_url": "https://fundf10.eastmoney.com/jjgg_160213.html",
+      "notice_title": "",
+      "substitutes": [
+        {
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限200元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 200,
+          "max_quota": 200.0,
+          "score": 0
+        },
+        {
+          "code": "021778",
+          "name": "广发纳指100ETF联接(QDII)人民币F",
+          "share_class": "F",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0118,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限200元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 200,
+          "max_quota": 200.0,
+          "score": 0
+        },
+        {
+          "code": "022525",
+          "name": "天弘纳斯达克100指数发起(QDII)D",
+          "share_class": "D",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.008,
+          "limit_status": "限100元/日",
+          "direct_limit_status": "未开通直销",
+          "daily_limit": 100,
+          "direct_daily_limit": 0,
+          "max_quota": 100.0,
+          "score": 0
+        }
+      ]
+    },
     {
       "date": "2026-12-11",
       "effective_date": "2026-12-11",
@@ -105,219 +176,6 @@
       "announcement_id": "AN202612111832598295",
       "announcement_url": "https://data.eastmoney.com/notices/detail/019442/AN202612111832598295.html",
       "notice_title": "关于万家纳斯达克100指数型发起式证券投资基金(QDII)调整大额申购(含定期定额投资)业务金额限制的公告",
-      "substitutes": [
-        {
-          "code": "021000",
-          "name": "南方纳斯达克100指数发起(QDII)I",
-          "share_class": "I",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0066,
-          "limit_status": "未开通代销",
-          "direct_limit_status": "限200元/日",
-          "daily_limit": 0,
-          "direct_daily_limit": 200,
-          "max_quota": 200.0,
-          "score": 0
-        },
-        {
-          "code": "021778",
-          "name": "广发纳指100ETF联接(QDII)人民币F",
-          "share_class": "F",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0118,
-          "limit_status": "未开通代销",
-          "direct_limit_status": "限200元/日",
-          "daily_limit": 0,
-          "direct_daily_limit": 200,
-          "max_quota": 200.0,
-          "score": 0
-        },
-        {
-          "code": "022525",
-          "name": "天弘纳斯达克100指数发起(QDII)D",
-          "share_class": "D",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.008,
-          "limit_status": "限100元/日",
-          "direct_limit_status": "未开通直销",
-          "daily_limit": 100,
-          "direct_daily_limit": 0,
-          "max_quota": 100.0,
-          "score": 0
-        }
-      ]
-    },
-    {
-      "date": "2026-12-04",
-      "effective_date": "2026-12-04",
-      "announcement_pub_date": "2026-12-04",
-      "timestamp": "2026-12-04T09:12:37",
-      "code": "021778",
-      "name": "广发纳指100ETF联接(QDII)人民币F",
-      "index_type": "纳斯达克100",
-      "share_class": "F",
-      "change_type": "RELAXED",
-      "change_type_label": "额度放宽 / 恢复申购",
-      "agency": {
-        "before_status": "未开通代销",
-        "after_status": "未开通代销",
-        "before_limit": 0,
-        "after_limit": 0,
-        "direction": "UNCHANGED"
-      },
-      "direct": {
-        "before_status": "暂停申购",
-        "after_status": "限200元/日",
-        "before_limit": 0,
-        "after_limit": 200,
-        "direction": "RELAXED"
-      },
-      "summary": "代销: 维持未开通代销；直销: 暂停申购 ➔ 限200元/日",
-      "announcement_id": "AN202612041832362004",
-      "announcement_url": "https://data.eastmoney.com/notices/detail/021778/AN202612041832362004.html",
-      "notice_title": "关于广发纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)A类、C类及F类人民币份额恢复申购(含转换转入、定期定额和不定额投资)业务的公告",
-      "substitutes": [
-        {
-          "code": "021000",
-          "name": "南方纳斯达克100指数发起(QDII)I",
-          "share_class": "I",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0066,
-          "limit_status": "未开通代销",
-          "direct_limit_status": "限200元/日",
-          "daily_limit": 0,
-          "direct_daily_limit": 200,
-          "max_quota": 200.0,
-          "score": 0
-        },
-        {
-          "code": "022525",
-          "name": "天弘纳斯达克100指数发起(QDII)D",
-          "share_class": "D",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.008,
-          "limit_status": "限100元/日",
-          "direct_limit_status": "未开通直销",
-          "daily_limit": 100,
-          "direct_daily_limit": 0,
-          "max_quota": 100.0,
-          "score": 0
-        },
-        {
-          "code": "000834",
-          "name": "大成纳斯达克100ETF联接(QDII)A",
-          "share_class": "A",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.01,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限50元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 50,
-          "max_quota": 50.0,
-          "score": 0
-        }
-      ]
-    },
-    {
-      "date": "2026-12-04",
-      "effective_date": "2026-12-04",
-      "announcement_pub_date": "2026-12-04",
-      "timestamp": "2026-12-04T08:47:23",
-      "code": "006479",
-      "name": "广发纳斯达克100ETF联接人民币(QDII)C",
-      "index_type": "纳斯达克100",
-      "share_class": "C",
-      "change_type": "RELAXED",
-      "change_type_label": "额度放宽 / 恢复申购",
-      "agency": {
-        "before_status": "暂停申购",
-        "after_status": "限5元/日",
-        "before_limit": 0,
-        "after_limit": 5,
-        "direction": "RELAXED"
-      },
-      "direct": {
-        "before_status": "暂停申购",
-        "after_status": "限5元/日",
-        "before_limit": 0,
-        "after_limit": 5,
-        "direction": "RELAXED"
-      },
-      "summary": "代销: 暂停申购 ➔ 限5元/日；直销: 暂停申购 ➔ 限5元/日",
-      "announcement_id": "AN202612041832362004",
-      "announcement_url": "https://data.eastmoney.com/notices/detail/006479/AN202612041832362004.html",
-      "notice_title": "关于广发纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)A类、C类及F类人民币份额恢复申购(含转换转入、定期定额和不定额投资)业务的公告",
-      "substitutes": [
-        {
-          "code": "021000",
-          "name": "南方纳斯达克100指数发起(QDII)I",
-          "share_class": "I",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0066,
-          "limit_status": "未开通代销",
-          "direct_limit_status": "限200元/日",
-          "daily_limit": 0,
-          "direct_daily_limit": 200,
-          "max_quota": 200.0,
-          "score": 0
-        },
-        {
-          "code": "021778",
-          "name": "广发纳指100ETF联接(QDII)人民币F",
-          "share_class": "F",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.0118,
-          "limit_status": "未开通代销",
-          "direct_limit_status": "限200元/日",
-          "daily_limit": 0,
-          "direct_daily_limit": 200,
-          "max_quota": 200.0,
-          "score": 0
-        },
-        {
-          "code": "022525",
-          "name": "天弘纳斯达克100指数发起(QDII)D",
-          "share_class": "D",
-          "index_type": "纳斯达克100",
-          "total_fee": 0.008,
-          "limit_status": "限100元/日",
-          "direct_limit_status": "未开通直销",
-          "daily_limit": 100,
-          "direct_daily_limit": 0,
-          "max_quota": 100.0,
-          "score": 0
-        }
-      ]
-    },
-    {
-      "date": "2026-12-04",
-      "effective_date": "2026-12-04",
-      "announcement_pub_date": "2026-12-04",
-      "timestamp": "2026-12-04T08:47:23",
-      "code": "270042",
-      "name": "广发纳斯达克100ETF联接人民币(QDII)A",
-      "index_type": "纳斯达克100",
-      "share_class": "A",
-      "change_type": "RELAXED",
-      "change_type_label": "额度放宽 / 恢复申购",
-      "agency": {
-        "before_status": "暂停申购",
-        "after_status": "限5元/日",
-        "before_limit": 0,
-        "after_limit": 5,
-        "direction": "RELAXED"
-      },
-      "direct": {
-        "before_status": "暂停申购",
-        "after_status": "限5元/日",
-        "before_limit": 0,
-        "after_limit": 5,
-        "direction": "RELAXED"
-      },
-      "summary": "代销: 暂停申购 ➔ 限5元/日；直销: 暂停申购 ➔ 限5元/日",
-      "announcement_id": "AN202612041832362004",
-      "announcement_url": "https://data.eastmoney.com/notices/detail/270042/AN202612041832362004.html",
-      "notice_title": "关于广发纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)A类、C类及F类人民币份额恢复申购(含转换转入、定期定额和不定额投资)业务的公告",
       "substitutes": [
         {
           "code": "021000",
