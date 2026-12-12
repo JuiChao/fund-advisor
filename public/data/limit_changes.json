@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-12T04:39:15",
+  "last_updated": "2026-12-12T10:57:57",
   "today_date": "2026-12-12",
   "today_count": 1,
   "recent_7d_count": 3,
@@ -31,9 +31,9 @@
         "direction": "RELAXED"
       },
       "summary": "代销: 暂停申购 ➔ 限10元/日；直销: 暂停申购 ➔ 限10元/日",
-      "announcement_id": null,
-      "announcement_url": "https://fundf10.eastmoney.com/jjgg_160213.html",
-      "notice_title": "",
+      "announcement_id": "AN202612121832640380",
+      "announcement_url": "https://data.eastmoney.com/notices/detail/160213/AN202612121832640380.html",
+      "notice_title": "关于国泰纳斯达克100指数证券投资基金恢复申购及定期定额投资业务(限制大额)的公告",
       "substitutes": [
         {
           "code": "021000",
