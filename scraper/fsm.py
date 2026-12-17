@@ -93,8 +93,198 @@ class FinancialEventFSM:
         r'(?<!不)合并计算|合计不超过|合并进行限制|各份额合并|份额合并|各类别基金份额合并|两类份额合并'
     )
     SEPARATE_QUOTA_REGEX = re.compile(
-        r'不合并(?:计算)?|不同份额分别计算|各类份额单独计算|分别计算|各份额独立|单独计算'
+        r'不合并(?:计算)?|不同份额分别计算|各类份额单独计算|分别计算|各份额独立|单独计算|单个份额(?:类别)?'
     )
+
+    @classmethod
+    def _extract_clause_semantics(cls, cl: str):
+        """从单条无空白子句中提取渠道、动作、限额数值及取消限额标记"""
+        has_direct = any(k in cl for k in ['直销', '直销柜台', '网上直销', '电子交易平台', '直销电子平台'])
+        has_agency = any(k in cl for k in ['代销', '代销机构', '第三方销售', '代销渠道'])
+        if has_direct and not has_agency:
+            channel = 'DIRECT'
+        elif has_agency and not has_direct:
+            channel = 'AGENCY'
+        elif has_direct and has_agency:
+            channel = 'DIRECT_AND_AGENCY'
+        else:
+            channel = 'ALL'
+
+        action = None
+        quota = None
+        is_cancel_limit = False
+
+        # (a) 检查是否未开通/暂不上线渠道
+        if cls.NOT_OFFERED_DIRECT_REGEX.search(cl):
+            action = 'NOT_OFFERED'
+            quota = 0
+            channel = 'DIRECT'
+        elif cls.NOT_OFFERED_AGENCY_REGEX.search(cl):
+            action = 'NOT_OFFERED'
+            quota = 0
+            channel = 'AGENCY'
+        # (b) 检查是否为“由 X 调整为 Y”
+        elif cls.ADJUST_REGEX.search(cl):
+            m_adj = cls.ADJUST_REGEX.search(cl)
+            action = 'ADJUST'
+            quota = int(float(m_adj.group(2).replace(',', '')))
+        # (c) 检查是否暂停申购（严格排除大额申购限制，含“暂停大额”及“暂停（大额）”）
+        elif cls.SUSPEND_REGEX.search(cl) and '大额' not in cl:
+            action = 'SUSPEND'
+            quota = 0
+        # (d) 检查限额（优先于恢复申购，避免“恢复申购并限制大额100元”复合句被误判为无限额开放）
+        elif cls.RESTRICT_REGEX.search(cl) and not cls.CANCEL_LIMIT_REGEX.search(cl) and not ('取消' in cl and any(k in cl for k in ['限额', '上限', '大额', '限制'])):
+            m_res = cls.RESTRICT_REGEX.search(cl)
+            action = 'RESTRICT'
+            val = m_res.group(1) or m_res.group(2) or m_res.group(3)
+            quota = int(float(val.replace(',', '')))
+        # (e) 检查是否恢复申购（排除“恢复大额申购的具体时间另行公告”等预告句及含“限制大额/暂停大额”的复合标题/表头句）
+        elif cls.RESUME_REGEX.search(cl) and '另行公告' not in cl and (
+            cls.CANCEL_LIMIT_REGEX.search(cl)
+            or not any(k in cl for k in ['限制大额', '暂停大额', '限制申购', '金额限制'])
+        ):
+            action = 'RESUME'
+            quota = None
+            is_cancel_limit = bool(cls.CANCEL_LIMIT_REGEX.search(cl))
+
+        return channel, action, quota, is_cancel_limit
+
+    @classmethod
+    def _parse_row_based_fund_table(cls, raw_lines: List[str]):
+        """
+        解析“每行一只基金代码”的纵向多基金限制规则表（如摩根旗下多基金统一调整公告），
+        支持单行内规则（如 `1 019305 摩根标普500...C 暂停申购`）以及 PDF 垂直居中排版导致的
+        多行上下拆分渠道规则（如上一行 `代销机构：限额 1 元`、中间行 `019172 ... A`、下一行 `直销机构：暂停申购`）。
+        返回: (table_clauses, consumed_line_indices)
+        """
+        code_re = re.compile(r'(?<!\d)(\d{6})(?!\d)')
+        row_start_re = re.compile(r'^\s*(?:\d{1,2}\s+)?\d{6}\b')
+        fund_kw_re = re.compile(r'QDII|指数|基金|联接|股票|ETF|人民币|美元|美钞|美汇')
+        exclude_row_re = re.compile(r'基金主代码|客服电话|咨询电话|400-|邮编|传真')
+        header_or_section_re = re.compile(r'^(?:序号|份额代码|基金代码|交易代码|限制规则|下属分级|该分级|一、|二、|三、|四、|注[：:]|风险提示|特此公告)')
+
+        non_empty = [(idx, ln.strip()) for idx, ln in enumerate(raw_lines) if ln.strip()]
+        if not non_empty:
+            return [], set()
+
+        # 1. 定位所有“单代码表格行”
+        code_rows = []  # list of (pos_in_non_empty, orig_idx, text, code, inline_sem)
+        for pos, (orig_idx, txt) in enumerate(non_empty):
+            if len(txt) > 120 or '。' in txt or exclude_row_re.search(txt):
+                continue
+            codes = code_re.findall(txt)
+            if len(codes) != 1:
+                continue
+            if not (row_start_re.match(txt) or fund_kw_re.search(txt)):
+                continue
+            sem = cls._extract_clause_semantics(re.sub(r'\s+', '', txt))
+            code_rows.append((pos, orig_idx, txt, codes[0], sem))
+
+        if len(code_rows) < 2:
+            return [], set()
+
+        def _orphan_rule_sem(txt: str):
+            if not txt or len(txt) > 80 or '。' in txt:
+                return None
+            if code_re.search(txt) or header_or_section_re.match(txt):
+                return None
+            sem = cls._extract_clause_semantics(re.sub(r'\s+', '', txt))
+            return sem if sem[1] is not None else None
+
+        table_clauses: List[FSMClause] = []
+        claimed_pos = set()
+        consumed_orig_indices = set()
+
+        # 2. 优先处理行内无规则的代码行（PDF 垂直居中拆分：规则分布在紧邻上下行）
+        row_has_inline = [r[4][1] is not None for r in code_rows]
+        for r_i, (pos, orig_idx, txt, cd, sem) in enumerate(code_rows):
+            if row_has_inline[r_i]:
+                continue
+            prev_pos = code_rows[r_i - 1][0] if r_i > 0 else -1
+            next_pos = code_rows[r_i + 1][0] if r_i + 1 < len(code_rows) else len(non_empty)
+            next_lacks_inline = (r_i + 1 < len(code_rows)) and (not row_has_inline[r_i + 1])
+
+            attached = []
+            # 向上认领紧邻的未归属纯规则行
+            k = pos - 1
+            while k > prev_pos and k not in claimed_pos:
+                o_sem = _orphan_rule_sem(non_empty[k][1])
+                if o_sem is None:
+                    break
+                attached.append((k, non_empty[k][0], non_empty[k][1], o_sem))
+                k -= 1
+            attached.reverse()
+
+            # 向下认领紧邻的未归属纯规则行（若下一代码行同样缺少行内规则，预留其紧邻上方一行）
+            seen_channels = {a[3][0] for a in attached}
+            k = pos + 1
+            while k < next_pos and k not in claimed_pos:
+                o_sem = _orphan_rule_sem(non_empty[k][1])
+                if o_sem is None:
+                    break
+                if next_lacks_inline and k == next_pos - 1 and attached:
+                    break
+                if o_sem[0] in seen_channels and next_lacks_inline:
+                    break
+                attached.append((k, non_empty[k][0], non_empty[k][1], o_sem))
+                seen_channels.add(o_sem[0])
+                k += 1
+
+            if attached:
+                consumed_orig_indices.add(orig_idx)
+                for a_pos, a_orig_idx, a_txt, (ch, act, q, is_cancel) in attached:
+                    claimed_pos.add(a_pos)
+                    consumed_orig_indices.add(a_orig_idx)
+                    table_clauses.append(FSMClause(
+                        text=f"多基金表:{cd}:{re.sub(r'\s+', '', a_txt)}",
+                        channel=ch,
+                        fund_code=cd,
+                        fund_codes=[cd],
+                        action=act,
+                        quota=q,
+                        is_cancel_limit=is_cancel
+                    ))
+
+        # 3. 处理行内自带规则的代码行（及可能紧随其后的异渠道补充行）
+        for r_i, (pos, orig_idx, txt, cd, (ch, act, q, is_cancel)) in enumerate(code_rows):
+            if not row_has_inline[r_i]:
+                continue
+            consumed_orig_indices.add(orig_idx)
+            table_clauses.append(FSMClause(
+                text=f"多基金表:{cd}:{re.sub(r'\s+', '', txt)}",
+                channel=ch,
+                fund_code=cd,
+                fund_codes=[cd],
+                action=act,
+                quota=q,
+                is_cancel_limit=is_cancel
+            ))
+
+            next_pos = code_rows[r_i + 1][0] if r_i + 1 < len(code_rows) else len(non_empty)
+            next_lacks_inline = (r_i + 1 < len(code_rows)) and (not row_has_inline[r_i + 1])
+            seen_channels = {ch}
+            k = pos + 1
+            while k < next_pos and k not in claimed_pos:
+                if next_lacks_inline and k == next_pos - 1:
+                    break
+                o_sem = _orphan_rule_sem(non_empty[k][1])
+                if o_sem is None or o_sem[0] == 'ALL' or o_sem[0] in seen_channels:
+                    break
+                claimed_pos.add(k)
+                consumed_orig_indices.add(non_empty[k][0])
+                seen_channels.add(o_sem[0])
+                table_clauses.append(FSMClause(
+                    text=f"多基金表:{cd}:{re.sub(r'\s+', '', non_empty[k][1])}",
+                    channel=o_sem[0],
+                    fund_code=cd,
+                    fund_codes=[cd],
+                    action=o_sem[1],
+                    quota=o_sem[2],
+                    is_cancel_limit=o_sem[3]
+                ))
+                k += 1
+
+        return table_clauses, consumed_orig_indices
 
     @classmethod
     def parse_announcement(
@@ -126,11 +316,19 @@ class FinancialEventFSM:
 
         # 2. 正文清理与分句切分
         text_raw_clean = re.sub(r'<[^>]+>', ' ', content or '')
+
+        # 2a. 优先解析纵向多基金限制规则表（每行一只基金代码），提取后剥离已消费表格行，杜绝多基金规则跨行串扰
+        raw_lines = text_raw_clean.splitlines()
+        row_table_clauses, consumed_table_lines = cls._parse_row_based_fund_table(raw_lines)
+        prose_raw = '\n'.join(
+            ln for idx, ln in enumerate(raw_lines) if idx not in consumed_table_lines
+        ) if row_table_clauses else text_raw_clean
+
         # 保留冒号后的段落换行，以及表格行（交易代码/该分级基金是否）后的换行，避免表格所有代码混入正文首条分份额条款
         text_clean = re.sub(
             r'(?<![。；;！!？?：:])\s*[\r\n]+\s*(?![0-9一二三四1234][、\.（(]|下属分级基金|该分级基金|本基金[A-Z])',
             ' ',
-            text_raw_clean
+            prose_raw
         )
         # 兼容表格行末尾无标点直接衔接正文：在“下属分级基金/该分级基金”所在行与后续正文之间补断行
         text_clean = re.sub(r'((?:下属分级基金|该分级基金)[^\n]*?(?:[0-9]{6}|[是否\-]))\s+(?=[^\s0-9是否\-])', r'\1\n', text_clean)
@@ -138,29 +336,17 @@ class FinancialEventFSM:
         text_clean = re.sub(r'((?:具体)?(?:措施|规则|事项|调整|限制|内容|方案)如下[：:])', r'\1\n', text_clean)
         clauses_raw = cls.CLAUSE_SPLIT_REGEX.split(text_clean)
 
-        parsed_clauses: List[FSMClause] = []
+        parsed_clauses: List[FSMClause] = list(row_table_clauses)
 
         for raw_cl in clauses_raw:
+            # 在清除空白前按数字边界提取 6 位基金代码，防止序号与代码拼接（如 "1 019305" -> "1019305"）
+            cl_codes = re.findall(r'(?<!\d)(\d{6})(?!\d)', raw_cl)
             cl = re.sub(r'^[（(][0-9一二三四1234][)）]\s*', '', raw_cl)
             cl = re.sub(r'^[0-9一二三四1234][、\.]\s*', '', cl)
             cl = re.sub(r'\s+', '', cl)
             if not cl or len(cl) < 3:
                 continue
 
-            # 渠道分类
-            has_direct = any(k in cl for k in ['直销', '直销柜台', '网上直销', '电子交易平台', '直销电子平台'])
-            has_agency = any(k in cl for k in ['代销', '代销机构', '第三方销售', '代销渠道'])
-            if has_direct and not has_agency:
-                channel = 'DIRECT'
-            elif has_agency and not has_direct:
-                channel = 'AGENCY'
-            elif has_direct and has_agency:
-                channel = 'DIRECT_AND_AGENCY'
-            else:
-                channel = 'ALL'
-
-            # 代码识别（支持多代码）
-            cl_codes = re.findall(r'([0-9]{6})', cl)
             cl_code = fund_code if (fund_code and fund_code in cl_codes) else (cl_codes[0] if cl_codes else None)
 
             # 份额识别（支持任意 [A-Z] 份额及 A、C类 / A/C类 组合写法，杜绝 T类 跨类污染及漏检前置份额）
@@ -171,43 +357,7 @@ class FinancialEventFSM:
                         cl_classes.append(sc)
             cl_class = share_class if (share_class and share_class in cl_classes) else (cl_classes[0] if cl_classes else None)
 
-            # 动作识别与槽位提取
-            action = None
-            quota = None
-            is_cancel_limit = False
-
-            # (a) 检查是否未开通/暂不上线渠道
-            if cls.NOT_OFFERED_DIRECT_REGEX.search(cl):
-                action = 'NOT_OFFERED'
-                quota = 0
-                channel = 'DIRECT'
-            elif cls.NOT_OFFERED_AGENCY_REGEX.search(cl):
-                action = 'NOT_OFFERED'
-                quota = 0
-                channel = 'AGENCY'
-            # (b) 检查是否为“由 X 调整为 Y”
-            elif cls.ADJUST_REGEX.search(cl):
-                m_adj = cls.ADJUST_REGEX.search(cl)
-                action = 'ADJUST'
-                quota = int(float(m_adj.group(2).replace(',', '')))
-            # (c) 检查是否暂停申购（严格排除大额申购限制，含“暂停大额”及“暂停（大额）”）
-            elif cls.SUSPEND_REGEX.search(cl) and '大额' not in cl:
-                action = 'SUSPEND'
-                quota = 0
-            # (d) 检查限额（优先于恢复申购，避免“恢复申购并限制大额100元”复合句被误判为无限额开放）
-            elif cls.RESTRICT_REGEX.search(cl) and not cls.CANCEL_LIMIT_REGEX.search(cl) and not ('取消' in cl and any(k in cl for k in ['限额', '上限', '大额', '限制'])):
-                m_res = cls.RESTRICT_REGEX.search(cl)
-                action = 'RESTRICT'
-                val = m_res.group(1) or m_res.group(2) or m_res.group(3)
-                quota = int(float(val.replace(',', '')))
-            # (e) 检查是否恢复申购（排除“恢复大额申购的具体时间另行公告”等预告句及含“限制大额/暂停大额”的复合标题/表头句）
-            elif cls.RESUME_REGEX.search(cl) and '另行公告' not in cl and (
-                cls.CANCEL_LIMIT_REGEX.search(cl)
-                or not any(k in cl for k in ['限制大额', '暂停大额', '限制申购', '金额限制'])
-            ):
-                action = 'RESUME'
-                quota = None
-                is_cancel_limit = bool(cls.CANCEL_LIMIT_REGEX.search(cl))
+            channel, action, quota, is_cancel_limit = cls._extract_clause_semantics(cl)
 
             parsed_clauses.append(FSMClause(
                 text=cl,

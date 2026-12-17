@@ -274,6 +274,69 @@ class TestFinancialEventFSM(unittest.TestCase):
         self.assertEqual(res.agency_limit_status, '开放申购')
         self.assertIsNone(res.agency_daily_limit)
 
+    def test_jpmorgan_multirow_split_channel_table_dec18(self):
+        """测试摩根2026-12-18多基金纵向规则表真实公告 AN202612171832825313：
+        A类(017641/019172)渠道规则垂直拆行（上行代销限额1元、下行直销暂停申购），
+        C类(019305/019173)单行全渠道暂停申购且行首带序号（1 019305 / 2 019173），不得串行或拼接序号。"""
+        title = "摩根基金管理(中国)有限公司关于旗下部分基金调整申购、定期定额投资及转换转入业务限制规则的公告"
+        content = """
+ 摩根基金管理（中国）有限公司关于旗下部分基金调整申购、定期定额投资及
+                    转换转入业务限制规则的公告
+
+    为保护基金份额持有人利益，保障基金平稳运作，摩根基金管理（中国）有
+限公司自 2026 年 12 月 18 日起，调整旗下部分基金申购（含定期定额投资及转
+换转入，下同）业务规则。具体情况如下：
+
+  一、适用基金及限制规则
+
+序号  份额代码                份额简称                        限制规则
+
+                                                          代销机构：限额 1 元
+      017641      摩根标普 500 指数(QDII)人民币 A
+
+                                                          直销机构：暂停申购
+
+ 1    019305      摩根标普 500 指数(QDII)人民币 C            暂停申购
+
+      017642        摩根标普 500 指数(QDII)美钞              暂停申购
+
+      017643        摩根标普 500 指数(QDII)美汇              暂停申购
+
+                                                          代销机构：限额 1 元
+      019172    摩根纳斯达克 100 指数(QDII) 人民币 A
+
+                                                          直销机构：暂停申购
+
+ 2    019173    摩根纳斯达克 100 指数(QDII)人民币 C          暂停申购
+
+ 3    007280          摩根日本精选股票(QDII)A                限额 1 元
+
+    二、特别提示
+
+    2、对于限制申购（含定期定额投资及转换转入）金额的基金，单个基金账户单个份额类别的单日申购（含定期定额投资及转换转入）金额累计不得超过限额。
+        """
+        for code in ('017641', '019172'):
+            res_a = FinancialEventFSM.parse_announcement(
+                content, title=title, fund_code=code, share_class='A', ann_id='AN202612171832825313'
+            )
+            self.assertEqual(res_a.agency_daily_limit, 1, f"{code} agency should be 1")
+            self.assertEqual(res_a.agency_limit_status, '限1元/日', f"{code} agency status")
+            self.assertTrue(res_a.is_agency_explicit)
+            self.assertEqual(res_a.direct_daily_limit, 0, f"{code} direct should be 0")
+            self.assertEqual(res_a.direct_limit_status, '暂停申购', f"{code} direct status")
+            self.assertTrue(res_a.is_direct_explicit)
+            self.assertEqual(res_a.quota_sharing, 'INDEPENDENT')
+
+        for code in ('019305', '019173'):
+            res_c = FinancialEventFSM.parse_announcement(
+                content, title=title, fund_code=code, share_class='C', ann_id='AN202612171832825313'
+            )
+            self.assertEqual(res_c.agency_daily_limit, 0, f"{code} agency should be 0")
+            self.assertEqual(res_c.agency_limit_status, '暂停申购', f"{code} agency status")
+            self.assertEqual(res_c.direct_daily_limit, 0, f"{code} direct should be 0")
+            self.assertEqual(res_c.direct_limit_status, '暂停申购', f"{code} direct status")
+            self.assertEqual(res_c.quota_sharing, 'INDEPENDENT')
+
 
 if __name__ == '__main__':
     unittest.main()
