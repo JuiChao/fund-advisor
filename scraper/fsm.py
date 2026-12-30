@@ -235,8 +235,9 @@ class FinancialEventFSM:
                 for a_pos, a_orig_idx, a_txt, (ch, act, q, is_cancel) in attached:
                     claimed_pos.add(a_pos)
                     consumed_orig_indices.add(a_orig_idx)
+                    a_txt_compact = re.sub(r'\s+', '', a_txt)
                     table_clauses.append(FSMClause(
-                        text=f"多基金表:{cd}:{re.sub(r'\s+', '', a_txt)}",
+                        text=f"多基金表:{cd}:{a_txt_compact}",
                         channel=ch,
                         fund_code=cd,
                         fund_codes=[cd],
@@ -250,8 +251,9 @@ class FinancialEventFSM:
             if not row_has_inline[r_i]:
                 continue
             consumed_orig_indices.add(orig_idx)
+            txt_compact = re.sub(r'\s+', '', txt)
             table_clauses.append(FSMClause(
-                text=f"多基金表:{cd}:{re.sub(r'\s+', '', txt)}",
+                text=f"多基金表:{cd}:{txt_compact}",
                 channel=ch,
                 fund_code=cd,
                 fund_codes=[cd],
@@ -273,8 +275,9 @@ class FinancialEventFSM:
                 claimed_pos.add(k)
                 consumed_orig_indices.add(non_empty[k][0])
                 seen_channels.add(o_sem[0])
+                next_txt_compact = re.sub(r'\s+', '', non_empty[k][1])
                 table_clauses.append(FSMClause(
-                    text=f"多基金表:{cd}:{re.sub(r'\s+', '', non_empty[k][1])}",
+                    text=f"多基金表:{cd}:{next_txt_compact}",
                     channel=o_sem[0],
                     fund_code=cd,
                     fund_codes=[cd],
@@ -334,9 +337,69 @@ class FinancialEventFSM:
         text_clean = re.sub(r'((?:下属分级基金|该分级基金)[^\n]*?(?:[0-9]{6}|[是否\-]))\s+(?=[^\s0-9是否\-])', r'\1\n', text_clean)
         # 兼容单行文本中“具体措施如下：/调整如下：”引导的分份额条款，防止跨句污染
         text_clean = re.sub(r'((?:具体)?(?:措施|规则|事项|调整|限制|内容|方案)如下[：:])', r'\1\n', text_clean)
-        clauses_raw = cls.CLAUSE_SPLIT_REGEX.split(text_clean)
+        clauses_raw = []
+        for seg in cls.CLAUSE_SPLIT_REGEX.split(text_clean):
+            # 兼容同一句内逗号分隔的多份额独立限额（如“A类、C类、T类基金份额限额2元，I类基金份额限额40元”）
+            sub_segs = re.split(
+                r'(?<=[元止放消])[，,]\s*(?=(?:本基金)?[A-Z](?:\s*[、/和及与]\s*[A-Z])*\s*(?:类|份额|端))',
+                seg
+            )
+            clauses_raw.extend(sub_segs)
 
         parsed_clauses: List[FSMClause] = list(row_table_clauses)
+
+        # 结构化横向分级基金表格解析（代码行 + 是/否行 或 代码行 + 金额限制行）
+        lines = [l.strip() for l in text_raw_clean.splitlines() if l.strip()]
+        horiz_clauses: List[FSMClause] = []
+        for i, line in enumerate(lines):
+            line_codes = re.findall(r'(?<!\d)(\d{6})(?!\d)', line)
+            if len(line_codes) >= 2:
+                for j in range(i + 1, min(i + 6, len(lines))):
+                    flag_line = lines[j]
+                    # 分支 1：横向金额限制行（如 "该基金份额的限制金额  2 元  2 元  2 元  40 元"）
+                    if any(k in flag_line for k in ('限制金额', '限制申购', '限额', '金额限制')):
+                        amt_tokens = re.findall(r'([0-9,]+(?:\.\d+)?)\s*元|(?<=\s)(-)(?=\s|$)', flag_line)
+                        if len(amt_tokens) == len(line_codes):
+                            for cd, (num_str, dash_str) in zip(line_codes, amt_tokens):
+                                if num_str:
+                                    val = int(float(num_str.replace(',', '')))
+                                    if val > 0:
+                                        horiz_clauses.append(FSMClause(
+                                            text=f"横向金额表:{cd}_限{val}元",
+                                            channel='ALL',
+                                            fund_code=cd,
+                                            fund_codes=[cd],
+                                            action='RESTRICT',
+                                            quota=val
+                                        ))
+                            break
+                    # 分支 2：横向是/否状态行（排除含大额限额的公告）
+                    flags = re.findall(r'([是否])', flag_line)
+                    if len(flags) == len(line_codes):
+                        if '大额' in flag_line or '大额' in title_clean:
+                            continue
+                        is_susp = '暂停' in flag_line and '暂停大额' not in flag_line
+                        is_resume = ('恢复' in flag_line or '开放' in flag_line) and '恢复大额' not in flag_line
+                        for cd, flg in zip(line_codes, flags):
+                            act = None
+                            q = None
+                            if is_susp:
+                                act = 'SUSPEND' if flg == '是' else 'RESUME'
+                                q = 0 if flg == '是' else None
+                            elif is_resume:
+                                act = 'RESUME' if flg == '是' else 'SUSPEND'
+                                q = None if flg == '是' else 0
+                            if act:
+                                horiz_clauses.append(FSMClause(
+                                    text=f"表格项:{cd}_{act}",
+                                    channel='ALL',
+                                    fund_code=cd,
+                                    fund_codes=[cd],
+                                    action=act,
+                                    quota=q
+                                ))
+                        break
+        parsed_clauses.extend(horiz_clauses)
 
         for raw_cl in clauses_raw:
             # 在清除空白前按数字边界提取 6 位基金代码，防止序号与代码拼接（如 "1 019305" -> "1019305"）
@@ -370,39 +433,6 @@ class FinancialEventFSM:
                 quota=quota,
                 is_cancel_limit=is_cancel_limit
             ))
-
-        # 结构化分级基金表格解析（如天弘代码与暂停/恢复业务映射表，使用保留原始换行的 text_raw_clean）
-        lines = [l.strip() for l in text_raw_clean.splitlines() if l.strip()]
-        for i, line in enumerate(lines):
-            line_codes = re.findall(r'([0-9]{6})', line)
-            if len(line_codes) >= 2:
-                for j in range(i + 1, min(i + 6, len(lines))):
-                    flag_line = lines[j]
-                    flags = re.findall(r'([是否])', flag_line)
-                    if len(flags) == len(line_codes):
-                        if '大额' in flag_line or '大额' in title_clean:
-                            continue
-                        is_susp = '暂停' in flag_line and '暂停大额' not in flag_line
-                        is_resume = ('恢复' in flag_line or '开放' in flag_line) and '恢复大额' not in flag_line
-                        for cd, flg in zip(line_codes, flags):
-                            act = None
-                            q = None
-                            if is_susp:
-                                act = 'SUSPEND' if flg == '是' else 'RESUME'
-                                q = 0 if flg == '是' else None
-                            elif is_resume:
-                                act = 'RESUME' if flg == '是' else 'SUSPEND'
-                                q = None if flg == '是' else 0
-                            if act:
-                                parsed_clauses.append(FSMClause(
-                                    text=f"表格项:{cd}_{act}",
-                                    channel='ALL',
-                                    fund_code=cd,
-                                    fund_codes=[cd],
-                                    action=act,
-                                    quota=q
-                                ))
-                        break
 
         result.clauses = parsed_clauses
 

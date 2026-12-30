@@ -337,6 +337,26 @@ class TestFinancialEventFSM(unittest.TestCase):
             self.assertEqual(res_c.direct_limit_status, '暂停申购', f"{code} direct status")
             self.assertEqual(res_c.quota_sharing, 'INDEPENDENT')
 
+    def test_nanfang_horizontal_amount_table_and_comma_split_dec31(self):
+        """测试南方纳斯达克100 2026-12-30公告 AN202612301833378582：
+        横向限制金额表（016452/016453/032025 限2元、021000 限40元）与逗号分隔的多份额句式必须精确绑定各自限额。"""
+        title = "关于调整南方纳斯达克100指数发起式证券投资基金(QDII)申购、定投及转换转入业务金额限制的公告"
+        content = """
+        下属基金份额的代码                016452          016453          032025          021000
+        该基金份额的限制金额              2 元              2 元              2 元              40 元
+        2 其他需要提示的事项
+        （1）本公司自 2026 年 12 月 31 日起将调整本基金下属各类基金份额的大额申购、定投和转换转入金额限制，调整后本基金 A 类、C 类、T 类基金份额限额 2 元，I 类基金份额限额 40 元，各类基金份额的申请金额每类单独计算。
+        """
+        for code, sc, exp_amt in [('016452', 'A', 2), ('016453', 'C', 2), ('021000', 'I', 40)]:
+            res = FinancialEventFSM.parse_announcement(
+                content, title=title, fund_code=code, share_class=sc, ann_id='AN202612301833378582'
+            )
+            self.assertEqual(res.agency_daily_limit, exp_amt, f"{code} agency limit mismatch")
+            self.assertEqual(res.agency_limit_status, f'限{exp_amt}元/日')
+            self.assertEqual(res.direct_daily_limit, exp_amt, f"{code} direct limit mismatch")
+            self.assertEqual(res.direct_limit_status, f'限{exp_amt}元/日')
+            self.assertEqual(res.quota_sharing, 'INDEPENDENT')
+
 
 if __name__ == '__main__':
     unittest.main()

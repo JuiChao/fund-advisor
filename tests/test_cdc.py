@@ -208,6 +208,88 @@ class TestCDCIncremental(unittest.TestCase):
             {'T'}
         )
 
+    @patch('scrape.scrape_limit_announcement')
+    @patch('scrape.scrape_fund_page')
+    def test_cached_agency_limit_fallback_does_not_override_direct_suspension(self, mock_fund_page, mock_ann):
+        """实盘页面临时显示暂停申购而无新公告时，增量回填缓存的代销限额不得误触发“实盘正向恢复”覆盖直销停购"""
+        mock_fund_page.return_value = {
+            'limit_status': '暂停申购',
+            'daily_limit': 0,
+            'return_1yr': -0.02,
+        }
+        mock_ann.return_value = {
+            'limit_announcement_id': 'AN202612171832825313',
+            'announcement_pub_date': '2026-12-18',
+            'direct_limit_status': '暂停申购',
+            'direct_daily_limit': 0,
+            'agency_limit_status': '限1元/日',
+            'agency_daily_limit': 1,
+            'is_direct_explicit': True,
+            'is_agency_explicit': True,
+        }
+        cached_item = {
+            'code': '019172',
+            'name': '摩根纳斯达克100指数(QDII)人民币A',
+            'share_class': 'A',
+            'daily_limit': 1,
+            'limit_status': '限1元/日',
+            'direct_daily_limit': 0,
+            'direct_limit_status': '暂停申购',
+            'limit_announcement_id': 'AN202612171832825313',
+            'announcement_pub_date': '2026-12-18',
+        }
+        merged, _ = scrape_single_fund_record(
+            code='019172',
+            index_type='纳斯达克100',
+            fallback_item=dict(cached_item),
+            cached_item=dict(cached_item),
+            full_refresh=False
+        )
+        self.assertEqual(merged['limit_status'], '限1元/日')
+        self.assertEqual(merged['daily_limit'], 1)
+        self.assertEqual(merged['direct_limit_status'], '暂停申购')
+        self.assertEqual(merged['direct_daily_limit'], 0)
+
+    @patch('scrape.scrape_limit_announcement')
+    @patch('scrape.scrape_fund_page')
+    def test_future_effective_suspension_not_overridden_by_live_quota(self, mock_fund_page, mock_ann):
+        """未来生效的停购公告（如发布于2天前、生效日为未来）绝不得被判定为陈旧停购而被当前实盘限额覆盖"""
+        mock_fund_page.return_value = {
+            'limit_status': '限5元/日',
+            'daily_limit': 5,
+            'return_1yr': 0.15,
+        }
+        mock_ann.return_value = {
+            'limit_announcement_id': 'AN202001010000000001',
+            'announcement_pub_date': '2020-01-01',
+            'effective_date': '2099-01-04',
+            'direct_limit_status': '暂停申购',
+            'direct_daily_limit': 0,
+            'agency_limit_status': '暂停申购',
+            'agency_daily_limit': 0,
+        }
+        cached_item = {
+            'code': '022664',
+            'name': '华泰柏瑞纳斯达克100ETF发起式联接(QDII)I',
+            'share_class': 'I',
+            'daily_limit': 5,
+            'limit_status': '限5元/日',
+            'direct_daily_limit': 5,
+            'direct_limit_status': '限5元/日',
+            'limit_announcement_id': 'AN202609221829732369',
+        }
+        merged, _ = scrape_single_fund_record(
+            code='022664',
+            index_type='纳斯达克100',
+            fallback_item=dict(cached_item),
+            cached_item=dict(cached_item),
+            full_refresh=True
+        )
+        self.assertEqual(merged['limit_status'], '暂停申购')
+        self.assertEqual(merged['daily_limit'], 0)
+        self.assertEqual(merged['direct_limit_status'], '暂停申购')
+        self.assertEqual(merged['direct_daily_limit'], 0)
+
 
 if __name__ == '__main__':
     unittest.main()

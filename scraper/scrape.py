@@ -354,9 +354,20 @@ def extract_title_share_classes(title):
 
 
 def _is_announcement_older_than_days(limit_data, days=1):
-    """判断公告发布日期是否早于当前北京时间超过 days 天"""
+    """判断公告发布/生效日期是否早于当前北京时间超过 days 天（未来生效公告绝不算陈旧）"""
     if not isinstance(limit_data, dict):
         return False
+    from datetime import datetime, timezone, timedelta
+    tz_bj = timezone(timedelta(hours=8))
+    today_bj = datetime.now(tz_bj).date()
+    eff_str = limit_data.get('effective_date')
+    if eff_str:
+        try:
+            eff_dt = datetime.strptime(str(eff_str)[:10], '%Y-%m-%d').date()
+            if eff_dt >= today_bj or (today_bj - eff_dt).days <= days:
+                return False
+        except Exception:
+            pass
     pub_str = limit_data.get('announcement_pub_date')
     if not pub_str:
         aid = limit_data.get('limit_announcement_id') or ''
@@ -366,9 +377,6 @@ def _is_announcement_older_than_days(limit_data, days=1):
     if not pub_str:
         return False
     try:
-        from datetime import datetime, timezone, timedelta
-        tz_bj = timezone(timedelta(hours=8))
-        today_bj = datetime.now(tz_bj).date()
         pub_dt = datetime.strptime(str(pub_str)[:10], '%Y-%m-%d').date()
         return (today_bj - pub_dt).days > days
     except Exception:
@@ -467,7 +475,7 @@ def scrape_limit_announcement(code):
             if m_eff:
                 effective_date = f'{m_eff.group(1)}-{int(m_eff.group(2)):02d}-{int(m_eff.group(3)):02d}'
             else:
-                m_eff2 = re.search(r'(?:自|从|将于)\s*(\d{4})\s*[年\-\/]\s*(\d{1,2})\s*[月\-\/]\s*(\d{1,2})\s*[日]?\s*起', content)
+                m_eff2 = re.search(r'(?:自|从|将于|决定于|于)\s*(\d{4})\s*[年\-\/]\s*(\d{1,2})\s*[月\-\/]\s*(\d{1,2})\s*[日]?\s*起', content)
                 if m_eff2:
                     effective_date = f'{m_eff2.group(1)}-{int(m_eff2.group(2)):02d}-{int(m_eff2.group(3)):02d}'
                 else:
@@ -842,6 +850,9 @@ def scrape_single_fund_record(code, index_type, fallback_item, cached_item=None,
     base['index_type'] = index_type
 
     page_data = scrape_fund_page(code)
+    # 保留天天基金实盘原始限额快照，防止增量兜底回填缓存值后误触发“实盘正向恢复”覆盖直销停购
+    raw_page_live_lim = page_data.get('daily_limit')
+    raw_page_live_st = page_data.get('limit_status')
     if page_data.get('limit_status'):
         _LAST_PAGE_STATUS[code] = page_data.get('limit_status')
 
@@ -895,8 +906,8 @@ def scrape_single_fund_record(code, index_type, fallback_item, cached_item=None,
 
     # 实盘正向额度恢复检测：当天天基金实盘页面明确开放了正向数值限额（如 限5元/日），
     # 而 F10 公告列表仍停留在 1 天以上的旧“暂停申购”公告时，优先采信实盘正向额度，避免陈旧停购公告覆盖新开放额度
-    page_live_lim = page_data.get('daily_limit')
-    page_live_st = page_data.get('limit_status')
+    page_live_lim = raw_page_live_lim
+    page_live_st = raw_page_live_st
     has_live_positive_quota = (
         isinstance(page_live_lim, (int, float))
         and page_live_lim > 0
@@ -1037,51 +1048,50 @@ def main():
         universe_codes = [c for c, _ in FUND_LIST]
         affected_codes = detect_cdc_affected_funds(feed_items, universe_codes, fallback)
 
-        # 标的池家族代表代码主动巡检兜底（杜绝全市场 Feed 翻页漏网；按 family_id/siblings 分组并严格执行份额/节假日/美元/总规模过滤）
-        print("[CDC 增量流] 执行标的池核心公告巡检校验...")
-        family_groups = {}
-        universe_set = set(universe_codes)
-        for c in universe_codes:
-            fb_c = fallback.get(c, {})
-            fid = fb_c.get('family_id') or c
-            if fid not in family_groups:
-                sibs = [s for s in (fb_c.get('siblings') or [c]) if s in universe_set]
-                if c not in sibs:
-                    sibs.append(c)
-                family_groups[fid] = sibs
+        # 标的池全量代码并发公告巡检兜底（覆盖仅挂在 D/E/F/I 等特定份额代码下、未同步挂在 A 类下的专属公告）
+        print("[CDC 增量流] 执行标的池全量公告巡检校验...")
         ann_headers = {**HEADERS, 'Referer': 'https://fundf10.eastmoney.com/'}
-        for fid, sibs in family_groups.items():
-            # 优先选择 A 类作为家族巡检代表代码
-            u_code = next((s for s in sibs if (fallback.get(s, {}).get('share_class') or '').upper() == 'A'), sibs[0])
-            if all(s in affected_codes for s in sibs):
-                continue
+
+        def _probe_code_notice(u_code):
+            if u_code in affected_codes:
+                return []
+            my_sc = (fallback.get(u_code, {}).get('share_class') or '').upper()
             try:
                 u_url = f'http://api.fund.eastmoney.com/f10/JJGG?callback=jQuery&fundcode={u_code}&pageIndex=1&pageSize=5&type=0'
                 u_res = requests.get(u_url, headers=ann_headers, timeout=5)
                 m_u = re.search(r'jQuery\((.*)\)', u_res.text, re.DOTALL)
-                if m_u:
-                    u_data = json.loads(m_u.group(1))
-                    for itm in u_data.get('Data', []):
-                        t = itm.get('TITLE', '')
-                        aid = itm.get('ID')
-                        if _is_excluded_announcement_title(t):
-                            continue
-                        if not is_quota_announcement_title(t):
-                            continue
-                        # 严格隔离其他份额（如 T类）专属公告
-                        t_classes = extract_title_share_classes(t)
-                        if t_classes:
-                            matched_sibs = [s for s in sibs if (fallback.get(s, {}).get('share_class') or '').upper() in t_classes]
-                            if not matched_sibs:
+                if not m_u:
+                    return []
+                u_data = json.loads(m_u.group(1))
+                for itm in u_data.get('Data', []):
+                    t = itm.get('TITLE', '')
+                    aid = itm.get('ID')
+                    if _is_excluded_announcement_title(t):
+                        continue
+                    if not is_quota_announcement_title(t):
+                        continue
+                    # 严格隔离其他份额（如 T类/I类）专属公告
+                    t_classes = extract_title_share_classes(t)
+                    if t_classes:
+                        if my_sc:
+                            if my_sc not in t_classes:
                                 continue
-                        else:
-                            matched_sibs = sibs
-                        if aid and any(aid != cached.get(s, {}).get('limit_announcement_id') for s in matched_sibs):
-                            print(f'  [标的池主动巡检发现新公告] 家族 {fid} ({matched_sibs}): {t} (ID: {aid})')
-                            affected_codes.update(matched_sibs)
-                            break
+                        elif not (t_classes & {'A', 'C'}):
+                            continue
+                    if aid and aid != cached.get(u_code, {}).get('limit_announcement_id'):
+                        return [(u_code, t, aid)]
+                    break
             except Exception:
                 pass
+            return []
+
+        probe_codes = [c for c in universe_codes if c not in affected_codes]
+        if probe_codes:
+            with ThreadPoolExecutor(max_workers=8) as probe_ex:
+                for hits in probe_ex.map(_probe_code_notice, probe_codes):
+                    for u_code, t, aid in hits:
+                        print(f'  [标的池主动巡检发现新公告] [{u_code}]: {t} (ID: {aid})')
+                        affected_codes.add(u_code)
 
         if affected_codes:
             print(f"[CDC 增量流] 发现 {len(affected_codes)} 只基金有最新限额/费率公告，将对这部分标的执行深度重解析: {sorted(list(affected_codes))}")
