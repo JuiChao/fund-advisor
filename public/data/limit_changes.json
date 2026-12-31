@@ -1,10 +1,294 @@
 {
-  "last_updated": "2026-12-31T03:40:10",
+  "last_updated": "2026-12-31T10:50:03",
   "today_date": "2026-12-31",
-  "today_count": 0,
-  "recent_7d_count": 6,
+  "today_count": 4,
+  "recent_7d_count": 10,
   "total_monitored": 60,
   "history": [
+    {
+      "date": "2026-12-31",
+      "effective_date": "2027-01-04",
+      "announcement_pub_date": "2026-12-31",
+      "timestamp": "2026-12-31T10:50:03",
+      "code": "000834",
+      "name": "大成纳斯达克100ETF联接(QDII)A",
+      "index_type": "纳斯达克100",
+      "share_class": "A",
+      "change_type": "TIGHTENED",
+      "change_type_label": "额度下调 / 暂停申购",
+      "agency": {
+        "before_status": "限5元/日",
+        "after_status": "限2元/日",
+        "before_limit": 5,
+        "after_limit": 2,
+        "direction": "TIGHTENED"
+      },
+      "direct": {
+        "before_status": "限50元/日",
+        "after_status": "限20元/日",
+        "before_limit": 50,
+        "after_limit": 20,
+        "direction": "TIGHTENED"
+      },
+      "summary": "代销: 限5元/日 ➔ 限2元/日；直销: 限50元/日 ➔ 限20元/日",
+      "announcement_id": "AN202612311833422407",
+      "announcement_url": "https://data.eastmoney.com/notices/detail/000834/AN202612311833422407.html",
+      "notice_title": "关于大成纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)调整大额申购(含定期定额申购)的公告",
+      "substitutes": [
+        {
+          "code": "021778",
+          "name": "广发纳指100ETF联接(QDII)人民币F",
+          "share_class": "F",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0118,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限200元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 200,
+          "max_quota": 200.0,
+          "score": 0
+        },
+        {
+          "code": "022525",
+          "name": "天弘纳斯达克100指数发起(QDII)D",
+          "share_class": "D",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.008,
+          "limit_status": "限100元/日",
+          "direct_limit_status": "未开通直销",
+          "daily_limit": 100,
+          "direct_daily_limit": 0,
+          "max_quota": 100.0,
+          "score": 0
+        },
+        {
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限40元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 40,
+          "max_quota": 40.0,
+          "score": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "effective_date": "2027-01-04",
+      "announcement_pub_date": "2026-12-31",
+      "timestamp": "2026-12-31T10:50:03",
+      "code": "008971",
+      "name": "大成纳斯达克100ETF联接(QDII)C",
+      "index_type": "纳斯达克100",
+      "share_class": "C",
+      "change_type": "TIGHTENED",
+      "change_type_label": "额度下调 / 暂停申购",
+      "agency": {
+        "before_status": "限5元/日",
+        "after_status": "限2元/日",
+        "before_limit": 5,
+        "after_limit": 2,
+        "direction": "TIGHTENED"
+      },
+      "direct": {
+        "before_status": "限50元/日",
+        "after_status": "限20元/日",
+        "before_limit": 50,
+        "after_limit": 20,
+        "direction": "TIGHTENED"
+      },
+      "summary": "代销: 限5元/日 ➔ 限2元/日；直销: 限50元/日 ➔ 限20元/日",
+      "announcement_id": "AN202612311833422407",
+      "announcement_url": "https://data.eastmoney.com/notices/detail/008971/AN202612311833422407.html",
+      "notice_title": "关于大成纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)调整大额申购(含定期定额申购)的公告",
+      "substitutes": [
+        {
+          "code": "021778",
+          "name": "广发纳指100ETF联接(QDII)人民币F",
+          "share_class": "F",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0118,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限200元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 200,
+          "max_quota": 200.0,
+          "score": 0
+        },
+        {
+          "code": "022525",
+          "name": "天弘纳斯达克100指数发起(QDII)D",
+          "share_class": "D",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.008,
+          "limit_status": "限100元/日",
+          "direct_limit_status": "未开通直销",
+          "daily_limit": 100,
+          "direct_daily_limit": 0,
+          "max_quota": 100.0,
+          "score": 0
+        },
+        {
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
+          "index_type": "纳斯达克100",
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限40元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 40,
+          "max_quota": 40.0,
+          "score": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "effective_date": "2027-01-04",
+      "announcement_pub_date": "2026-12-31",
+      "timestamp": "2026-12-31T10:50:03",
+      "code": "008401",
+      "name": "大成标普500等权重指数(QDII)C人民币",
+      "index_type": "标普500",
+      "share_class": "C",
+      "change_type": "TIGHTENED",
+      "change_type_label": "额度下调 / 暂停申购",
+      "agency": {
+        "before_status": "限50元/日",
+        "after_status": "限10元/日",
+        "before_limit": 50,
+        "after_limit": 10,
+        "direction": "TIGHTENED"
+      },
+      "direct": {
+        "before_status": "限500元/日",
+        "after_status": "限100元/日",
+        "before_limit": 500,
+        "after_limit": 100,
+        "direction": "TIGHTENED"
+      },
+      "summary": "代销: 限50元/日 ➔ 限10元/日；直销: 限500元/日 ➔ 限100元/日",
+      "announcement_id": "AN202612311833420604",
+      "announcement_url": "https://data.eastmoney.com/notices/detail/008401/AN202612311833420604.html",
+      "notice_title": "关于大成标普500等权重指数证券投资基金调整大额申购(含定期定额申购)的公告",
+      "substitutes": [
+        {
+          "code": "022523",
+          "name": "天弘标普500发起(QDII-FOF)D",
+          "share_class": "D",
+          "index_type": "标普500",
+          "total_fee": 0.0105,
+          "limit_status": "限100元/日",
+          "direct_limit_status": "未开通直销",
+          "daily_limit": 100,
+          "direct_daily_limit": 0,
+          "max_quota": 100.0,
+          "score": 0
+        },
+        {
+          "code": "096001",
+          "name": "大成标普500等权重指数(QDII)A人民币",
+          "share_class": "A",
+          "index_type": "标普500",
+          "total_fee": 0.012,
+          "limit_status": "限10元/日",
+          "direct_limit_status": "限100元/日",
+          "daily_limit": 10,
+          "direct_daily_limit": 100,
+          "max_quota": 100.0,
+          "score": 0
+        },
+        {
+          "code": "017641",
+          "name": "摩根标普500指数(QDII)人民币A",
+          "share_class": "A",
+          "index_type": "标普500",
+          "total_fee": 0.0065,
+          "limit_status": "限1元/日",
+          "direct_limit_status": "暂停申购",
+          "daily_limit": 1,
+          "direct_daily_limit": 0,
+          "max_quota": 1.0,
+          "score": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "effective_date": "2027-01-04",
+      "announcement_pub_date": "2026-12-31",
+      "timestamp": "2026-12-31T10:50:03",
+      "code": "096001",
+      "name": "大成标普500等权重指数(QDII)A人民币",
+      "index_type": "标普500",
+      "share_class": "A",
+      "change_type": "TIGHTENED",
+      "change_type_label": "额度下调 / 暂停申购",
+      "agency": {
+        "before_status": "限50元/日",
+        "after_status": "限10元/日",
+        "before_limit": 50,
+        "after_limit": 10,
+        "direction": "TIGHTENED"
+      },
+      "direct": {
+        "before_status": "限500元/日",
+        "after_status": "限100元/日",
+        "before_limit": 500,
+        "after_limit": 100,
+        "direction": "TIGHTENED"
+      },
+      "summary": "代销: 限50元/日 ➔ 限10元/日；直销: 限500元/日 ➔ 限100元/日",
+      "announcement_id": "AN202612311833420604",
+      "announcement_url": "https://data.eastmoney.com/notices/detail/096001/AN202612311833420604.html",
+      "notice_title": "关于大成标普500等权重指数证券投资基金调整大额申购(含定期定额申购)的公告",
+      "substitutes": [
+        {
+          "code": "022523",
+          "name": "天弘标普500发起(QDII-FOF)D",
+          "share_class": "D",
+          "index_type": "标普500",
+          "total_fee": 0.0105,
+          "limit_status": "限100元/日",
+          "direct_limit_status": "未开通直销",
+          "daily_limit": 100,
+          "direct_daily_limit": 0,
+          "max_quota": 100.0,
+          "score": 0
+        },
+        {
+          "code": "008401",
+          "name": "大成标普500等权重指数(QDII)C人民币",
+          "share_class": "C",
+          "index_type": "标普500",
+          "total_fee": 0.015,
+          "limit_status": "限10元/日",
+          "direct_limit_status": "限100元/日",
+          "daily_limit": 10,
+          "direct_daily_limit": 100,
+          "max_quota": 100.0,
+          "score": 0
+        },
+        {
+          "code": "017641",
+          "name": "摩根标普500指数(QDII)人民币A",
+          "share_class": "A",
+          "index_type": "标普500",
+          "total_fee": 0.0065,
+          "limit_status": "限1元/日",
+          "direct_limit_status": "暂停申购",
+          "daily_limit": 1,
+          "direct_daily_limit": 0,
+          "max_quota": 1.0,
+          "score": 0
+        }
+      ]
+    },
     {
       "date": "2026-12-28",
       "effective_date": "2027-01-04",
@@ -62,16 +346,16 @@
           "score": 0
         },
         {
-          "code": "000834",
-          "name": "大成纳斯达克100ETF联接(QDII)A",
-          "share_class": "A",
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
           "index_type": "纳斯达克100",
-          "total_fee": 0.01,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限50元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 50,
-          "max_quota": 50.0,
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限40元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 40,
+          "max_quota": 40.0,
           "score": 0
         }
       ]
@@ -133,16 +417,16 @@
           "score": 0
         },
         {
-          "code": "000834",
-          "name": "大成纳斯达克100ETF联接(QDII)A",
-          "share_class": "A",
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
           "index_type": "纳斯达克100",
-          "total_fee": 0.01,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限50元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 50,
-          "max_quota": 50.0,
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限40元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 40,
+          "max_quota": 40.0,
           "score": 0
         }
       ]
@@ -204,16 +488,16 @@
           "score": 0
         },
         {
-          "code": "000834",
-          "name": "大成纳斯达克100ETF联接(QDII)A",
-          "share_class": "A",
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
           "index_type": "纳斯达克100",
-          "total_fee": 0.01,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限50元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 50,
-          "max_quota": 50.0,
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限40元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 40,
+          "max_quota": 40.0,
           "score": 0
         }
       ]
@@ -280,11 +564,11 @@
           "share_class": "A",
           "index_type": "纳斯达克100",
           "total_fee": 0.01,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限50元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 50,
-          "max_quota": 50.0,
+          "limit_status": "限2元/日",
+          "direct_limit_status": "限20元/日",
+          "daily_limit": 2,
+          "direct_daily_limit": 20,
+          "max_quota": 20.0,
           "score": 0
         }
       ]
@@ -346,16 +630,16 @@
           "score": 0
         },
         {
-          "code": "000834",
-          "name": "大成纳斯达克100ETF联接(QDII)A",
-          "share_class": "A",
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
           "index_type": "纳斯达克100",
-          "total_fee": 0.01,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限50元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 50,
-          "max_quota": 50.0,
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限40元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 40,
+          "max_quota": 40.0,
           "score": 0
         }
       ]
@@ -417,16 +701,16 @@
           "score": 0
         },
         {
-          "code": "000834",
-          "name": "大成纳斯达克100ETF联接(QDII)A",
-          "share_class": "A",
+          "code": "021000",
+          "name": "南方纳斯达克100指数发起(QDII)I",
+          "share_class": "I",
           "index_type": "纳斯达克100",
-          "total_fee": 0.01,
-          "limit_status": "限5元/日",
-          "direct_limit_status": "限50元/日",
-          "daily_limit": 5,
-          "direct_daily_limit": 50,
-          "max_quota": 50.0,
+          "total_fee": 0.0066,
+          "limit_status": "未开通代销",
+          "direct_limit_status": "限40元/日",
+          "daily_limit": 0,
+          "direct_daily_limit": 40,
+          "max_quota": 40.0,
           "score": 0
         }
       ]
